@@ -113,14 +113,16 @@ if (scene === 'vest') {
 }
 // mark-a / mark-b: one bar each on a clear ground (shadow kept), same camera, so the end "=" snaps them in CSS
 if (scene === 'mark' || clear) {
-  world.frame({ unitsH: 7.2, fx: 0.5, fy: 0.55 });
+  world.frame({ unitsH: clear ? 7.4 : 7.2, fx: 0.5, fy: 0.55 });
   const BL = 5.2, BW = 1.25, BH = 0.7, G = 0.95;
   const zs = [-(BW + G) / 2, (BW + G) / 2];
+  // the end "=" gets its own angle: turned so the bars run flatter across the frame than the hero row
+  const M = new Group(); if (clear) M.rotation.y = 0.5; S.add(M);
   (scene === 'mark-a' ? [zs[0]] : scene === 'mark-b' ? [zs[1]] : zs).forEach((z) => {
     const g = makeBlock(world, BL, BW, BH, { radius: 0.1 });
     g.position.set(0, 0, z);
     const b = makeBlob(BL, BW); b.position.set(0, 0.003, z);
-    S.add(g, b);
+    M.add(g, b);
   });
 }
 if (scene === 'share') {

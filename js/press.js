@@ -41,7 +41,7 @@ export function buildPress(world) {
 // slab and shadow fit under the odometer with a margin on every side
 export function framePress(world, P, w, h, s = 1) {
   const phone = w / s < 600;
-  const top = (phone ? 112 : 176) * s, m = (phone ? 16 : 28) * s;
+  const top = (phone ? 112 : 136) * s, m = (phone ? 16 : 24) * s;
   world.fitTo(P.pts, { l: m, r: w - m, t: top, b: h - m });
 }
 
@@ -53,6 +53,11 @@ export async function startPress({ canvas, stage, reduced }) {
     world.resize(w, h);
     framePress(world, P, w, h);
     world.render();
+    // the stamp is pinned to the slab's front face, left of the ONE PRICE end
+    const v = P.root.localToWorld(new Vector3(-P.L / 2 + 1.9, HP * 0.5, D / 2));
+    const q = world.project(v.x, v.y, v.z);
+    stage.style.setProperty('--sx', q.x.toFixed(1) + 'px');
+    stage.style.setProperty('--sy', q.y.toFixed(1) + 'px');
   };
   // empty slot at rest
   const set = (y, vis) => { P.you.visible = vis; P.you.position.y = y; P.yb.visible = vis; P.yb.material.opacity = vis ? 0.6 * Math.min(1, 1 - y / DROP) : 0; };

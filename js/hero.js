@@ -118,9 +118,9 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     world.resize(w, h);
     const phone = w < 760;
     // narrow phones: the scene box shrinks with the width (css), so keep the same pixels per unit and no empty band opens above the row
-    if (phone) world.frame({ unitsH: 8.8 * Math.max(1, 390 / w) * (h / 284), fx: 0.5, fy: 0.68, cx: 0, cz: 0 });
+    if (phone) world.frame({ unitsH: 8.8 * Math.max(1, 390 / w) * (h / 284), fx: 0.5, fy: 0.58, cx: 0, cz: 0 });
     else if (w < 1180) world.frame({ unitsH: 13, fx: 0.33, fy: 0.84, cx: 0, cz: 0 });
-    else world.frame({ unitsH: h < 780 ? 12 : 11, fx: w >= 1360 ? 0.41 : 0.355, fy: 0.78, cx: 0, cz: 0 });
+    else world.frame({ unitsH: h < 780 ? 12 : 11, fx: w >= 1360 ? 0.41 : 0.355, fy: w >= 1360 ? 0.78 : 0.75, cx: 0, cz: 0 });
     anchors = {
       odo: P(-0.4, HP + 1.7, 0),
       tagWin: P(-L / 2, 3.9, -D / 2),
@@ -145,7 +145,7 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
   const elChips = document.querySelector('[data-chips]');
   const elOdo = overlay.querySelector('[data-odo]');
   const elStamp = overlay.querySelector('[data-stamp]');
-  let lastCount = -1, lastSec = -1, closedFired = false, odoState = 0, stampState = 0;
+  let lastCount = -1, lastSec = -1, lastClosed = null, closedFired = false, odoState = 0, stampState = 0;
 
   function fmtClock(s) {
     s = Math.max(0, Math.ceil(s));
@@ -156,12 +156,13 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
   function pose(t) {
     // window countdown
     const total = windowMin * 60;
-    const left = total * (1 - seg(t, 0.2, T.countEnd));
+    // the clock hits 00:00 as the press levels the row, so "closed" never shows over uneven columns
+    const left = total * (1 - seg(t, 0.2, T.pressB));
     const sec = Math.ceil(left);
-    if (sec !== lastSec) {
-      lastSec = sec;
+    const closed = t >= T.pressB;
+    if (sec !== lastSec || closed !== lastClosed) {
+      lastSec = sec; lastClosed = closed;
       elWinTime.textContent = fmtClock(left);
-      const closed = t >= T.countEnd;
       elWinLabel.textContent = closed ? 'Window closed' : 'Window open';
       elWin.classList.toggle('is-closed', closed);
     }
@@ -295,6 +296,19 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     },
     rerender() { pose(t); world.render(); },
     seek(s) { t = s; pose(t); world.render(); },
+    // QA: on-screen box of everything drawn (columns, slab), in canvas pixels
+    probeBox() {
+      const bx = new Box3(); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      const meshes = blocks.filter((b) => b.g.visible).map((b) => b.g.userData.mesh);
+      if (slab && slab.visible) meshes.push(slab);
+      for (const m of meshes) {
+        bx.setFromObject(m, true);   // precise: the columns' vertices move as they press
+        for (const x of [bx.min.x, bx.max.x]) for (const y of [bx.min.y, bx.max.y]) for (const z of [bx.min.z, bx.max.z]) {
+          const q = world.project(x, y, z); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+        }
+      }
+      return { x0, y0, x1, y1 };
+    },
     // QA: highest on-screen point of any visible block, in canvas pixels
     probeTop() {
       let top = Infinity; const bx = new Box3();

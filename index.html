@@ -57,7 +57,7 @@
 <main id="main">
 
 <!-- ============ HERO: the opening ============ -->
-<section class="hero" id="top" aria-labelledby="hero-h">
+<section class="hero" id="top" data-tone="green" aria-labelledby="hero-h">
   <div class="hero-stage" data-stage>
     <div class="hero-copy">
       <h1 id="hero-h">Everyone opens at one&nbsp;price. <span>The dev&nbsp;too.</span></h1>
@@ -123,7 +123,7 @@
         </div>
         <div class="split-out">
           <span class="split-num" data-tok-odo>3.12M</span>
-          <span class="split-sub" data-tok-sub>tokens, 1 wallet gets all of it</span>
+          <span class="split-sub" data-tok-sub>tokens to you</span>
         </div>
       </div>
 
@@ -140,7 +140,7 @@
 </section>
 
 <!-- ============ NOT EVEN / EVEN ============ -->
-<section class="band deep cmp-sec" id="why" aria-labelledby="why-h">
+<section class="band deep cmp-sec" id="why" data-tone="deep" aria-labelledby="why-h">
   <div class="wrap">
     <figure class="cmp" data-cmp style="--pos: 48%">
       <div class="cmp-plate cmp-a">
@@ -168,7 +168,7 @@
 </section>
 
 <!-- ============ KINETIC BEAT ============ -->
-<section class="beat" data-beat aria-labelledby="beat-h">
+<section class="beat" data-beat data-tone="green" aria-labelledby="beat-h">
   <div class="beat-pin">
     <h2 class="beat-words" id="beat-h" data-words>
       <span class="ln"><span class="w s">Same</span> <span class="w">window.</span></span>
@@ -185,7 +185,7 @@
 </section>
 
 <!-- ============ HOW ============ -->
-<section class="sec how" id="how" aria-labelledby="how-h">
+<section class="sec how" id="how" data-tone="paper" aria-labelledby="how-h">
   <div class="wrap">
     <div class="how-grid" data-story>
       <div class="how-side">
@@ -274,7 +274,7 @@
 </section>
 
 <!-- ============ BUNDLING ============ -->
-<section class="band green bundle" aria-labelledby="bundle-h">
+<section class="sec bundle" data-tone="paper" aria-labelledby="bundle-h">
   <div class="wrap bundle-grid">
     <figure class="bundle-art" data-bundle-art>
       <canvas class="bundle-gl" aria-hidden="true" data-bundle-gl></canvas>
@@ -283,7 +283,7 @@
     </figure>
     <div class="bundle-copy">
       <h2 id="bundle-h">Bundling stops paying.</h2>
-      <p>Split the same SOL across more wallets and the total comes out the same, to the token. Pro-rata is fair per SOL, so a whale still gets a big slice.</p>
+      <p>Split 5 SOL across 50 wallets and you get exactly what one wallet gets. A whale still gets a big slice.</p>
       <div class="bundle-ctl">
         <label for="bw">Spread <b data-bsol>5.00 SOL</b> across <b data-bw-label>50 wallets</b></label>
         <input id="bw" type="range" min="1" max="50" value="50" data-bw>
@@ -298,7 +298,7 @@
 </section>
 
 <!-- ============ RULES ============ -->
-<section class="sec rules band deep" id="rules" aria-labelledby="rules-h">
+<section class="sec rules" id="rules" data-tone="paper" aria-labelledby="rules-h">
   <div class="wrap">
     <dl class="strip">
       <div><dt>Opening cap</dt><dd><span class="sn">25</span><span class="su">%</span></dd><p>of supply at most.</p></div>
@@ -315,12 +315,12 @@
 </section>
 
 <!-- ============ RECEIPT ============ -->
-<section class="sec receipt" id="receipt" aria-labelledby="receipt-h">
+<section class="sec receipt" id="receipt" data-tone="paper" aria-labelledby="receipt-h">
   <div class="wrap rc-grid">
     <div class="rc-side">
       <h2 id="receipt-h">Every opening ends in a receipt.</h2>
       <p class="rc-lede">Built from your commit above.</p>
-      <p class="small-print"><b>Enforced:</b> one price per SOL, no exemptions, a locked dev vest, a full refund under the minimum raise. <b>Not promised:</b> a coin can still go to zero, and a whale still gets a big slice. EVEN ships after an audit.</p>
+      <p class="small-print"><b>Enforced:</b> one price, no exemptions, a locked dev vest, refunds under the minimum. <b>Not promised:</b> the coin can still go to zero. Ships after an audit.</p>
     </div>
     <div class="slip" data-term aria-label="Model receipt for your opening">
       <div class="slip-head">
@@ -340,7 +340,7 @@
 </section>
 
 <!-- ============ PRESS: the commit, poster size ============ -->
-<section class="press band deep" id="press" aria-labelledby="press-h">
+<section class="press band deep" id="press" data-tone="deep" aria-labelledby="press-h">
   <div class="wrap press-wrap">
     <h2 id="press-h" class="press-h">Hold it.</h2>
     <button class="keycap keycap-xl" type="button" data-commit-xl aria-describedby="press-out">
@@ -352,10 +352,10 @@
     </button>
     <div class="press-stage" data-press-stage>
       <canvas class="press-gl" aria-hidden="true" data-press-gl></canvas>
-      <img class="press-still" src="assets/plates/press-still.webp" width="1880" height="800" alt="" aria-hidden="true">
+      <img class="press-still" src="assets/plates/press-still.webp" width="1880" height="680" alt="" aria-hidden="true">
       <div class="press-odo" aria-hidden="true">
         <div class="odo-num" data-press-odo><span class="sr">Price shows at close</span><span class="odo-vis odo-ghost" aria-hidden="true"><span class="odo-ch">0</span><span class="odo-ch">.</span><span class="odo-ch odo-gd"><i></i></span><span class="odo-ch odo-gd"><i></i></span><span class="odo-ch odo-gd"><i></i></span><span class="odo-ch odo-gd"><i></i></span></span></div>
-        <div class="odo-unit">SOL per 1M tokens, you and all 23</div>
+        <div class="odo-unit">SOL per 1M tokens, you and all&nbsp;23</div>
       </div>
       <div class="stamp press-stamp" data-press-stamp aria-hidden="true">Filled at one price</div>
     </div>
@@ -364,11 +364,11 @@
 </section>
 
 <!-- ============ END SCENE ============ -->
-<section class="band green end" aria-labelledby="end-h">
+<section class="band green end" data-tone="green" aria-labelledby="end-h">
   <div class="wrap end-grid">
     <div class="end-eq" data-eq aria-hidden="true">
-      <img class="eq-a" src="assets/plates/eq-a.webp" width="1180" height="739" alt="" loading="lazy" decoding="async">
-      <img class="eq-b" src="assets/plates/eq-b.webp" width="1180" height="739" alt="" loading="lazy" decoding="async">
+      <img class="eq-a" src="assets/plates/eq-a.webp" width="1230" height="580" alt="" loading="lazy" decoding="async">
+      <img class="eq-b" src="assets/plates/eq-b.webp" width="1230" height="580" alt="" loading="lazy" decoding="async">
     </div>
     <div class="end-copy">
       <h2 id="end-h">Your first holders pay what you&nbsp;pay.</h2>
@@ -388,7 +388,7 @@
 </section>
 </main>
 
-<footer class="foot-bar">
+<footer class="foot-bar" data-tone="ink">
   <div class="wrap foot-grid">
     <div class="foot-id">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#m-eq"/></svg>

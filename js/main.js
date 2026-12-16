@@ -19,7 +19,18 @@ const priceStr = () => fmt.perM(run().price);
 // ---------- nav ----------
 const nav = $('[data-nav]');
 const hero = $('.hero');
-new IntersectionObserver(([e]) => nav.classList.toggle('on-paper', !e.isIntersecting), { rootMargin: '-60px 0px 0px 0px' }).observe(hero);
+const toned = $$('[data-tone]');
+let navRaf = 0;
+function navTone() {
+  navRaf = 0;
+  const y = nav.offsetHeight;
+  let tone = 'green';
+  for (const s of toned) { const r = s.getBoundingClientRect(); if (r.top <= y && r.bottom > y) { tone = s.dataset.tone; break; } }
+  if (nav.dataset.tone !== tone) { nav.dataset.tone = tone; nav.classList.toggle('on-paper', tone === 'paper'); }
+}
+addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(navTone); }, { passive: true });
+addEventListener('resize', navTone);
+navTone();
 $$('[data-run]').forEach((a) => a.addEventListener('click', (ev) => {
   ev.preventDefault();
   const card = $('#run');
@@ -58,8 +69,8 @@ function renderCard() {
   tokOdo.set(fmt.tok(r.splitTotal ?? r.myTokens));
   const n = state.wallets;
   $('[data-tok-sub]').textContent = n === 1
-    ? 'tokens, 1 wallet gets all of it'
-    : `tokens, ${n} × ${fmt.tok(r.perWallet.tokens)}`;
+    ? 'tokens to you'
+    : `tokens to you, ${fmt.tok(r.perWallet.tokens)} in each of ${n} wallets`;
   if (closed) pxCells.forEach(({ odo }) => odo.set(priceStr()));
   renderReceipt();
   if (pressOut && !pressOut.querySelector('b')) pressOut.textContent = pressIdle();
@@ -249,6 +260,7 @@ function beatScroll() {
   const span = r.height - innerHeight;
   const p = clamp01(-r.top / span);
   // build: six words land one after another and stay (fomo builds the phrase, it never replaces it)
+  const vis = [1, 0, 0];
   bWords.forEach((w, i) => {
     // "Same window." is already on screen as the section scrolls in: no empty field before the scene starts
     const a = i < 2 ? -1 : 0.04 + (i - 2) * 0.09;
@@ -257,8 +269,11 @@ function beatScroll() {
     // collapse: the words after "Same" leave, the three "Same"s hold
     const out = w.classList.contains('s') ? 0 : clamp01((p - 0.5) / 0.1);
     w.style.opacity = (e * (1 - out)).toFixed(3);
+    if (i === 2) vis[1] = e; if (i === 4) vis[2] = e;
     w.style.transform = `translate(${(out * 0.3).toFixed(3)}em, ${((1 - e) * 0.18).toFixed(3)}em)`;
   });
+  // optical centre: the phrase block sits on the lines that are showing, not on all three
+  bBuild.style.transform = `translateY(${((2 - vis[1] - vis[2]) / 2).toFixed(3)}em)`;
   // hand-off: the held "Same"s give way to the stamped stack
   const s = clamp01((p - 0.6) / 0.16);
   bBuild.style.opacity = (1 - clamp01((p - 0.6) / 0.08)).toFixed(3);
@@ -307,6 +322,7 @@ pauseBtn.addEventListener('click', () => {
   pauseBtn.setAttribute('aria-label', storyPaused ? 'Play the steps' : 'Pause the steps');
   stepT0 = performance.now() - elapsed;
   kickStory();
+  if (storyPaused) walkStop(); else walkRun();
 });
 story.addEventListener('pointerenter', () => { hoverHold = true; });
 story.addEventListener('pointerleave', () => { hoverHold = false; stepT0 = performance.now() - elapsed; kickStory(); });
@@ -326,6 +342,7 @@ new IntersectionObserver(([e]) => {
   const was = storyVisible;
   storyVisible = e.isIntersecting;
   if (storyVisible && !was) { stepT0 = performance.now() - elapsed; runPanel(step); kickStory(); }
+  if (!storyVisible) walkStop();
 }, { threshold: 0.35 }).observe(story);
 
 // mini UIs
@@ -358,8 +375,8 @@ function moveTip(cell) {
   $$('.is-tip', heat).forEach((x) => x.classList.remove('is-tip'));
   cell.classList.add('is-tip');
   const c = HEAT[cell.dataset.r][cell.dataset.m];
-  $('b', tip).textContent = `${fmt.sol(c.sol, 1)} SOL`;
-  $('span', tip).textContent = `Minute ${+cell.dataset.m + 1}, ${c.n} commit${c.n > 1 ? 's' : ''}, ${BUCKET[cell.dataset.r]}`;
+  $('b', tip).textContent = c.n ? `${fmt.sol(c.sol, 1)} SOL` : 'No commits';
+  $('span', tip).textContent = c.n ? `Minute ${+cell.dataset.m + 1}, ${c.n} commit${c.n > 1 ? 's' : ''}, ${BUCKET[cell.dataset.r]}` : `Minute ${+cell.dataset.m + 1}, ${BUCKET[cell.dataset.r]}`;
   const pr = panels[0].getBoundingClientRect(), cr = cell.getBoundingClientRect();
   const tw = tip.offsetWidth;
   let x = cr.left - pr.left + cr.width / 2 - tw / 2;
@@ -369,6 +386,31 @@ function moveTip(cell) {
   const below = +cell.dataset.r < 3;
   tip.style.setProperty('--ty', (below ? cr.bottom - pr.top + 10 : cr.top - pr.top - tip.offsetHeight - 10) + 'px');
 }
+// the walker steps the tip through the commits; a pointer or keyboard on the grid takes it over,
+// Pause stops it, and it only resumes when the pointer has left and the steps are playing
+let heatHold = false, walkI = 0, walkT = 0;
+function walkStop() { clearTimeout(walkT); walkT = 0; }
+function walkRun() {
+  walkStop();
+  if (step !== 0 || storyPaused || heatHold || !storyVisible || reduced) return;
+  const tick = () => { moveTip(tipCells[walkI % tipCells.length]); walkI++; walkT = setTimeout(tick, 380); };
+  walkT = setTimeout(tick, 380);
+}
+$$('i', heat).forEach((cell) => {
+  cell.tabIndex = -1;
+  const c = HEAT[cell.dataset.r][cell.dataset.m];
+  cell.setAttribute('role', 'img');
+  cell.setAttribute('aria-label', c.n ? `Minute ${+cell.dataset.m + 1}: ${c.n} commit${c.n > 1 ? 's' : ''}, ${fmt.sol(c.sol, 1)} SOL` : `Minute ${+cell.dataset.m + 1}: no commits`);
+});
+tipCells.forEach((c) => { c.tabIndex = 0; });
+heat.addEventListener('pointerover', (e) => {
+  const cell = e.target.closest('i'); if (!cell) return;
+  heatHold = true; walkStop(); moveTip(cell);
+});
+heat.addEventListener('pointerleave', () => { heatHold = false; walkRun(); });
+heat.addEventListener('focusin', (e) => { const cell = e.target.closest('i'); if (!cell) return; heatHold = true; walkStop(); moveTip(cell); });
+heat.addEventListener('focusout', () => { heatHold = false; walkRun(); });
+
 // 2. close
 function runClose() {
   const clock = $('[data-close-clock]'), st = $('[data-close-state]'), stamp = $('[data-close-stamp]');
@@ -389,19 +431,19 @@ function runClose() {
 }
 // 3. one buy (the same model row the hero drops: 7XK first and tallest, you near the end)
 const MERGE_SOL = [7, 0.5, 2.5, 0.3, 1.2, 4, 0.8, 0.4, 2, 1, 1.8, 0.6, 3, 0.9, 0.5, 2.4, 0.7, 1.5, 1, 1.1, 3.2, 1.6, 2];
+$('[data-merge-row]').innerHTML = MERGE_SOL.map((v) => `<i style="--h:${(0.18 + 0.82 * Math.pow(v / 7, 0.85)).toFixed(3)}"></i>`).join('');
 function runBuy() {
   const r = settle({ total: OTHERS + state.mine, mine: state.mine, minRaise: MIN_RAISE });
   $('[data-tx-sol]').textContent = fmt.sol(r.used);
   $('[data-tx-tok]').textContent = fmt.tok(r.tokens);
   $('[data-tx-px]').textContent = `${fmt.perM(r.price)} per 1M`;
   // 23 commits, each its own height, close up into one bar: one buy
-  const mr = $('[data-merge-row]'), mg = $('[data-merge]');
-  if (!mr.childElementCount) mr.innerHTML = MERGE_SOL.map((v) => `<i style="--h:${(0.18 + 0.82 * Math.pow(v / 7, 0.85)).toFixed(3)}"></i>`).join('');
+  const mg = $('[data-merge]');
   mg.classList.remove('is-one');
-  later(() => mg.classList.add('is-one'), 500);
+  later(() => mg.classList.add('is-one'), 350);
   const rows = $$('.tx-row', panels[2]);
   rows.forEach((x) => x.classList.remove('in'));
-  rows.forEach((x, i) => later(() => x.classList.add('in'), 1000 + i * 240));
+  rows.forEach((x, i) => later(() => x.classList.add('in'), 700 + i * 180));
 }
 // 4. funnel: an oversubscribed model opening
 function runFunnel() {
@@ -412,7 +454,7 @@ function runFunnel() {
     { v: r.used, label: 'Filled at one price', pct: r.used / r.total },
     { v: r.overflow, label: 'Refunded pro-rata', pct: r.overflow / r.total },
   ];
-  f.innerHTML = cols.map((c) => `<div class="fcol"><span class="fv">${fmt.sol(c.v)} SOL</span><span class="fp">${fmt.pct(c.pct)}</span><span class="fbar" style="height:${Math.max(4, c.pct * 100)}%"></span><span class="fl">${c.label}</span></div>`).join('');
+  f.innerHTML = cols.map((c) => `<div class="fcol"><span class="fv">${fmt.sol(c.v)} SOL</span><span class="fp">${fmt.pct(c.pct)}</span><span class="ftrack"></span><span class="fbar" style="height:${Math.max(4, c.pct * 100)}%"></span><span class="fl">${c.label}</span></div>`).join('');
   $$('.fbar', f).forEach((b, i) => later(() => b.classList.add('in'), 150 + i * 220));
 }
 // 5. vest meter
@@ -433,7 +475,8 @@ function runVest() {
 }
 function runPanel(i) {
   clearPanel();
-  if (i === 0) tipCells.forEach((c, k) => later(() => moveTip(c), k * 380));
+  walkStop();
+  if (i === 0) { walkI = 1; moveTip(tipCells[0]); walkRun(); }
   if (i === 1) runClose();
   if (i === 2) runBuy();
   if (i === 3) runFunnel();

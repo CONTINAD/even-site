@@ -1,5 +1,6 @@
 // Bundling, live: the same 5 SOL block cut into N wallets. Same footprint, same height, same total.
 import { createWorld, makeBlock, makeBlob } from './world.js';
+import { Group, Vector3 } from '../vendor/three.module.js';
 
 const BW = 2.6, BD = 1.7, BH = 1.3, GAP = 0.07;
 
@@ -18,14 +19,23 @@ function cut(n) {
 
 export async function startBundle({ canvas, stage, reduced }) {
   const world = createWorld(canvas);
+  // its own camera angle: the block turned the other way from the hero row, seen closer
+  const G = new Group();
+  G.rotation.y = -0.62;
+  world.scene.add(G);
   const blob = makeBlob(BW + 0.1, BD + 0.1, 0.6);
   blob.position.y = 0.003;
-  world.scene.add(blob);
+  G.add(blob);
+  G.updateMatrixWorld(true);
+  const pts = [];
+  for (const x of [-BW / 2 - 0.1, BW / 2 + 0.35]) for (const y of [0, BH]) for (const z of [-BD / 2 - 0.1, BD / 2 + 0.35]) pts.push(G.localToWorld(new Vector3(x, y, z)));
   let pieces = [];
   let raf = 0;
   const frame = () => {
-    world.resize(stage.clientWidth, stage.clientHeight);
-    world.frame({ unitsH: 4.6, fx: 0.5, fy: 0.64, cx: 0, cz: 0 });
+    const w = stage.clientWidth, h = stage.clientHeight;
+    world.resize(w, h);
+    // fill the tile: the block and its shadow sit centred, the caption keeps the bottom band
+    world.fitTo(pts, { l: w * 0.14, r: w * 0.86, t: h * 0.12, b: h * 0.82 });
     world.render();
   };
   function place(k) {
@@ -37,11 +47,11 @@ export async function startBundle({ canvas, stage, reduced }) {
     world.render();
   }
   function set(n) {
-    for (const p of pieces) { world.scene.remove(p.g); p.g.userData.mesh.geometry.dispose(); }
+    for (const p of pieces) { G.remove(p.g); p.g.userData.mesh.geometry.dispose(); }
     pieces = cut(n).map((c) => {
       const g = makeBlock(world, c.w, c.d, BH, { radius: Math.min(0.06, c.w * 0.3, c.d * 0.3) });
       g.position.set(c.x, 0, c.z);
-      world.scene.add(g);
+      G.add(g);
       return { g, c };
     });
     cancelAnimationFrame(raf);
