@@ -1,9 +1,9 @@
 // Hero loop: the window opens, wallets drop in at different heights, the close presses
 // every block to one height, they fuse, ONE PRICE prints on the slab and the price rolls.
 import {
-  createWorld, makeBlock, setHeight, makeBlob, tagOnFront, topWord, plateMesh, rng, layoutRows, COL,
+  createWorld, makeBlock, setHeight, makeBlob, tagOnFront, topWord, plateMesh,
 } from './world.js';
-import { RoundedBoxGeometry, Mesh } from '../vendor/three.module.js';
+import { RoundedBoxGeometry, Mesh, Group, Vector3 } from '../vendor/three.module.js';
 
 const ease = (t) => 1 - Math.pow(1 - t, 3.2);            // close to cubic-bezier(.22,1,.36,1)
 const easeIn = (t) => t * t * t;
@@ -19,72 +19,94 @@ function settle(p) {
 }
 
 export const T = {
-  dropStart: 0.35, dropGap: 0.15, fall: 0.42, countEnd: 3.95,
+  dropStart: 0.35, dropGap: 0.14, fall: 0.42, countEnd: 3.95,
   pressA: 4.0, pressB: 4.75, settleB: 5.3, closeA: 4.95, closeB: 5.35, fuse: 5.38,
   printA: 5.42, printB: 5.8, stamp: 6.15, lift: 9.15, end: 9.95,
 };
-const HP = 0.95;          // the one height
-const L = 7.6, D = 1.05, GAP = 0.14, RG = 0.16, ROWS = 3;
-const SDEP = ROWS * D + (ROWS - 1) * RG, DC = SDEP / ROWS;   // closed rows fill the same depth
+export const HP = 0.95;          // the one height
+export const D = 1.6, GAP = 0.05;   // one row of columns, one depth, so the fused slab is exact
 
-// Model wallets for the loop (39 SOL from 22 wallets) plus you. Labelled as a model on the page.
+// Model wallets for the loop (39 SOL from 22 wallets) plus you, in the order they stand in the
+// row: the 7XK sniper first and tallest, the crowd low, you near the end. Labelled as a model.
 export function heroCommits(mine = 1) {
-  const back = [2.0, 0.5, 1.2, 0.8, 3.0, 0.4, 1.5, 0.6];
-  const mid = [0.9, 2.5, 0.3, 1.8, 0.7, 4.0, 1.1, 0.5];
-  const front = [
-    { sol: 7.0, tag: '7XK…3F' }, { sol: 2.4 }, { sol: 1.0, tag: 'DEV' }, { sol: 3.2 },
-    { sol: mine, tag: 'YOU', you: true }, { sol: 1.6 }, { sol: 2.0 },
+  const row = [
+    { sol: 7.0, tag: '7XK…3F' }, { sol: 0.5 }, { sol: 2.5 }, { sol: 0.3 }, { sol: 1.2 }, { sol: 4.0 },
+    { sol: 0.8 }, { sol: 0.4 }, { sol: 2.0 }, { sol: 1.0, tag: 'DEV' }, { sol: 1.8 }, { sol: 0.6 },
+    { sol: 3.0 }, { sol: 0.9 }, { sol: 0.5 }, { sol: 2.4 }, { sol: 0.7 }, { sol: 1.5 },
+    { sol: mine, tag: 'YOU', you: true }, { sol: 1.1 }, { sol: 3.2 }, { sol: 1.6 }, { sol: 2.0 },
   ];
-  return [...back.map((sol) => ({ sol })), ...mid.map((sol) => ({ sol })), ...front];
+  return row;
+}
+// height reads as SOL: the sniper towers, the crowd stays low
+export const heightOf = (sol) => 0.36 + 0.5 * Math.pow(sol, 0.85);
+const widthOf = (c) => (c.sol >= 6 ? 1.05 : c.tag ? 0.72 : 0.2 + 0.11 * Math.sqrt(c.sol));
+// The row is turned so it runs nearly across the screen under the iso camera: a skyline
+// you read left to right, its long front face square to the viewer. The light turns with it.
+export const ROW_TURN = 0.5;   // about 29 deg: a three-quarter view, long face forward, ends still read
+export const ROW_LIGHT = { kx: -3.8, kz: 5.5, flx: 3.9, fly: 2, flz: 9.3 };
+export function rowLayout(list) {
+  const ws = list.map(widthOf);
+  const L = ws.reduce((a, b) => a + b, 0) + GAP * (list.length - 1);
+  let x = -L / 2;
+  const open = ws.map((w) => { const c = x + w / 2; x += w + GAP; return { x: c, w }; });
+  // closed: the gaps are gone, every column stretched by the same factor, total length unchanged
+  const k = L / (L - GAP * (list.length - 1));
+  x = -L / 2;
+  const closed = ws.map((w) => { const cw = w * k; const c = x + cw / 2; x += cw; return { x: c, w: cw }; });
+  return { L, open, closed };
 }
 
 export async function startHero({ canvas, stage, overlay, onClose, onReset, getPrice, reduced }) {
   await Promise.all([
     document.fonts.load('500 56px "Geist Mono"'), document.fonts.load('600 220px "Geist"'),
   ]).catch(() => {});
-  const world = createWorld(canvas);
+  const world = createWorld(canvas, { light: ROW_LIGHT });
+  const root = new Group();
+  root.rotation.y = ROW_TURN;
+  world.scene.add(root);
+  const P = (x, y, z) => { const v = root.localToWorld(new Vector3(x, y, z)); return world.project(v.x, v.y, v.z); };
   const { scene } = world;
   let blocks = [], slab = null, word = null, plate = null, slabBlob = null;
   let windowMin = 15;
   let mine = 1;
 
+  let L = 9;
   function build() {
-    blocks.forEach((b) => { scene.remove(b.g); scene.remove(b.blob); b.g.userData.mesh.geometry.dispose(); });
-    if (slab) { scene.remove(slab); scene.remove(slabBlob); scene.remove(word.mesh); }
-    if (plate) scene.remove(plate);
-    const r = rng(11);
-    const lay = layoutRows(heroCommits(mine), { rows: ROWS, L, D, gap: GAP, rowGap: RG });
-    // closed layout: no gaps, every row exactly L long
-    const closed = layoutRows(heroCommits(mine), { rows: ROWS, L, D: DC, gap: 0, rowGap: 0 });
-    blocks = lay.map((c, i) => {
-      const h0 = c.sol >= 6 ? 2.7 : c.tag ? 1.25 + r() * 1.2 : 0.45 + r() * 2.3;
-      const g = makeBlock(world, c.w, c.d, h0);
-      g.position.set(c.x, 0, c.z);
-      if (c.tag) tagOnFront(g, c.tag, 0.38);
-      const blob = makeBlob(c.w, c.d);
-      blob.position.set(c.x, 0.003, c.z);
-      scene.add(g, blob);
-      return { g, blob, c, h0, cl: closed[i], order: i, you: !!c.you };
+    blocks.forEach((b) => { root.remove(b.g); root.remove(b.blob); b.g.userData.mesh.geometry.dispose(); });
+    if (slab) { root.remove(slab); root.remove(slabBlob); root.remove(word.mesh); }
+    if (plate) root.remove(plate);
+    const list = heroCommits(mine);
+    const lay = rowLayout(list);
+    L = lay.L;
+    blocks = list.map((c, i) => {
+      const h0 = heightOf(c.sol);
+      const o = lay.open[i];
+      const g = makeBlock(world, o.w, D, h0);
+      g.position.set(o.x, 0, 0);
+      if (c.tag) tagOnFront(g, c.tag, c.sol >= 6 ? 0.27 : 0.3);
+      const blob = makeBlob(o.w, D);
+      blob.position.set(o.x, 0.003, 0);
+      root.add(g, blob);
+      return { g, blob, c, h0, o, cl: lay.closed[i], order: i, you: !!c.you };
     });
-    // drop order: interleave rows so the field fills evenly, you land last
-    const order = blocks.map((b, i) => i).sort((a, b) => (blocks[a].c.col * 3 + blocks[a].c.row) - (blocks[b].c.col * 3 + blocks[b].c.row));
+    // drop order: left to right, you land last
     const youIdx = blocks.findIndex((b) => b.you);
-    order.splice(order.indexOf(youIdx), 1); order.push(youIdx);
-    order.forEach((bi, k) => { blocks[bi].order = k; });
+    let k = 0;
+    blocks.forEach((b, i) => { if (i !== youIdx) b.order = k++; });
+    blocks[youIdx].order = k;
 
-    const SW = L, SD = SDEP;
-    slab = new Mesh(new RoundedBoxGeometry(SW, HP, SD, 5, 0.075), world.mat);
+    slab = new Mesh(new RoundedBoxGeometry(L, HP, D, 5, 0.075), world.mat);
     slab.castShadow = true; slab.receiveShadow = true;
     slab.position.set(0, HP / 2, 0);
     slab.visible = false;
-    slabBlob = makeBlob(SW, SD, 0.6);
+    slabBlob = makeBlob(L, D, 0.6);
     slabBlob.visible = false;
-    word = topWord('ONE PRICE', SW * 0.82, SD * 0.62);
-    word.mesh.position.set(-SW / 2 + 0.32 + word.w / 2, HP + 0.004, -0.1);
+    word = topWord('ONE PRICE', L * 0.84, D * 0.7);
+    word.mesh.position.set(-L / 2 + 0.36 + word.w / 2, HP + 0.004, -0.02);
     word.mesh.visible = false;
-    plate = plateMesh(SW + 0.5, SD + 0.4);
+    plate = plateMesh(L + 0.5, D + 0.5);
     plate.visible = false;
-    scene.add(slab, slabBlob, word.mesh, plate);
+    root.add(slab, slabBlob, word.mesh, plate);
     blocks.forEach((b) => { b.g.visible = false; b.blob.visible = false; });
   }
 
@@ -94,15 +116,14 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     const w = stage.clientWidth, h = stage.clientHeight;
     world.resize(w, h);
     const phone = w < 760;
-    if (phone) world.frame({ unitsH: 10.6, fx: 0.5, fy: 0.56, cx: 0, cz: 0 });
-    else if (w < 1180) world.frame({ unitsH: 14, fx: 0.33, fy: 0.78, cx: 0, cz: 0 });
-    else world.frame({ unitsH: h < 780 ? 13.2 : 12, fx: 0.37, fy: 0.75, cx: 0, cz: 0 });
-    const SD = ROWS * D + (ROWS - 1) * RG;
+    if (phone) world.frame({ unitsH: 8.8, fx: 0.5, fy: 0.68, cx: 0, cz: 0 });
+    else if (w < 1180) world.frame({ unitsH: 13, fx: 0.33, fy: 0.84, cx: 0, cz: 0 });
+    else world.frame({ unitsH: h < 780 ? 12 : 11, fx: 0.355, fy: 0.78, cx: 0, cz: 0 });
     anchors = {
-      odo: world.project(0.4, HP + 2.25, -0.4),
-      tagWin: world.project(-L / 2, 3.9, -SD / 2),
-      counter: world.project(L / 2 + 0.2, 2.6, -SD / 2),
-      stamp: world.project(L / 2 - 0.6, HP, SD / 2 + 0.2),
+      odo: P(-0.4, HP + 1.7, 0),
+      tagWin: P(-L / 2, 3.9, -D / 2),
+      counter: P(L / 2 + 0.2, 2.6, -D / 2),
+      stamp: P(L / 2 - 1.2, 0.2, D / 2 + 0.05),
     };
     overlay.style.setProperty('--odo-x', anchors.odo.x + 'px');
     overlay.style.setProperty('--odo-y', anchors.odo.y + 'px');
@@ -143,7 +164,7 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
       elWin.classList.toggle('is-closed', closed);
     }
     let landed = 0;
-    const plateY = t < T.pressA ? 99 : HP + (4.4 - HP) * (1 - easeInOut(seg(t, T.pressA, T.pressB)));
+    const plateY = t < T.pressA ? 99 : HP + (3.3 - HP) * (1 - easeInOut(seg(t, T.pressA, T.pressB)));
     const settleP = seg(t, T.pressB, T.settleB);
     const closeP = ease(seg(t, T.closeA, T.closeB));
     const fused = t >= T.fuse && t < T.lift + 0.7;
@@ -170,13 +191,12 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
       // arrive fast, settle long: a damped squash over half a second
       const sq = seg(t, ta + T.fall, ta + T.fall + 0.55);
       const s = fp >= 1 && sq < 1 ? Math.sin(sq * Math.PI * 2.2) * Math.pow(1 - sq, 2.2) : 0;
-      const grow = 0.55 + 0.45 * ease(Math.min(1, fp * 2.5));
-      b.g.scale.set((1 + 0.06 * s) * grow, (1 - 0.12 * s) * grow, (1 + 0.06 * s) * grow);
-      // close the gaps
-      const sx = 1 + (b.cl.w / b.c.w - 1) * closeP;
-      const sz = 1 + (DC / D - 1) * closeP;
-      b.g.scale.x *= sx; b.g.scale.z *= sz;
-      b.g.position.set(b.c.x + (b.cl.x - b.c.x) * closeP, y, b.c.z + (b.cl.z - b.c.z) * closeP);
+      const grow = 0.6 + 0.4 * ease(Math.min(1, fp * 2.5));
+      // squash stays inside the column's own gap: never touches a neighbour
+      b.g.scale.set(1 + 0.025 * s, (1 - 0.12 * s) * grow, 1 + 0.025 * s);
+      // close the gaps: widen the mesh only, so the printed tag keeps its shape
+      b.g.userData.mesh.scale.x = 1 + (b.cl.w / b.o.w - 1) * closeP;
+      b.g.position.set(b.o.x + (b.cl.x - b.o.x) * closeP, y, 0);
       b.blob.position.set(b.g.position.x, 0.003, b.g.position.z);
       b.blob.material.opacity = b.blob.userData.base * (0.25 + 0.75 * (fp < 1 ? easeIn(fp) : 1));
     }
@@ -246,7 +266,8 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
 
   build();
   layout();
-  if (reduced) t = 7.2;
+  // first paint is already mid-opening: most columns are standing, the rest are landing
+  t = reduced ? 7.2 : 2.6;
   pose(t); world.render();
   if (reduced) { closedFired = false; pose(t); }
   kick();

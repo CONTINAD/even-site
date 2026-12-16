@@ -37,7 +37,7 @@
     <a href="#how">How it works</a>
     <a href="#rules">Rules</a>
     <a href="#receipt">Receipt</a>
-    <a href="#limits">Limits</a>
+    <a href="#press">Commit</a>
   </nav>
   <a class="btn btn-ink btn-sm nav-cta" href="#run" data-run>Run an opening</a>
 </header>
@@ -60,10 +60,7 @@
   <div class="hero-stage" data-stage>
     <div class="hero-copy">
       <h1 id="hero-h">Everyone opens at one&nbsp;price. <span>The dev&nbsp;too.</span></h1>
-      <div class="hero-row">
-        <p class="hero-lede">EVEN is a Solana launchpad. Every launch opens in a short public window, and every commit fills in one first buy.</p>
-        <a class="btn btn-paper" href="#run" data-run>Run an opening</a>
-      </div>
+      <p class="hero-lede">EVEN is a Solana launchpad. Every launch opens in a short public window, and every commit fills in one first buy.</p>
     </div>
 
     <div class="scene" data-scene>
@@ -85,7 +82,7 @@
           <span data-loop-label>Pause</span>
         </button>
         <div class="tag tag-win" data-win aria-hidden="true"><span data-win-label>Window open</span> <b data-win-time>15:00</b></div>
-        <div class="counter" data-counter aria-hidden="true"><b data-count>0</b> wallets in<span class="chips" data-chips><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="counter" data-counter aria-hidden="true"><b data-count>0</b><span class="counter-l">wallets in</span><span class="chips" data-chips><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
       </div>
     </div>
 
@@ -124,17 +121,17 @@
           <button type="button" role="radio" aria-checked="false" data-w="50">50 wallets</button>
         </div>
         <div class="split-out">
-          <span class="split-num" data-tok-odo>0</span>
-          <span class="split-sub" data-tok-sub>tokens, 1 × all of it</span>
+          <span class="split-num" data-tok-odo>3.12M</span>
+          <span class="split-sub" data-tok-sub>tokens, 1 wallet gets all of it</span>
         </div>
       </div>
 
       <button class="keycap" type="submit" data-commit aria-describedby="commit-note">
         <span class="keycap-face">
-          <span>Commit</span>
+          <i class="keycap-fill" aria-hidden="true"></i>
+          <span class="keycap-label">Commit</span>
           <kbd data-mod>⌘</kbd><kbd>↩</kbd>
         </span>
-        <svg class="keycap-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="1.5" y="1.5" width="97" height="97" rx="14" ry="14" pathLength="100"/></svg>
       </button>
       <p class="card-note" id="commit-note" data-note>Hold to commit. Your block drops into the model opening. Nothing is sent.</p>
     </form>
@@ -155,7 +152,7 @@
       <div class="cmp-plate cmp-b" aria-hidden="false">
         <img src="assets/plates/even.webp" width="2200" height="1240" alt="The same blocks pressed to one height and fused into one slab printed ONE PRICE." loading="lazy" decoding="async">
         <div class="cmp-type cmp-type-b">
-          <p class="cmp-b-line">Same window. Same&nbsp;price.</p>
+          <p class="cmp-b-line">One plate. One&nbsp;price.</p>
           <span class="tag tag-ink">0 exempt wallets</span>
         </div>
       </div>
@@ -165,7 +162,7 @@
         <span>Other launches</span><span>EVEN</span>
       </figcaption>
     </figure>
-    <p class="foot">On 4 Dec 2026 pump.fun put a 1% fee on non-deployer buys in the creation block. Those buys fell from 26.3% to 19.2% of the block, and the bundles moved to block 1. Source: <a href="https://cryptobriefing.com/pump-fun-bundlers-shift-block-1-fee/" rel="noopener">Crypto Briefing</a>. The plates are renders.</p>
+    <p class="foot">Since 4 Dec 2026 pump.fun charges a 1% fee on non-deployer trades in the creation block (<a href="https://crypto.news/pump-fun-to-introduce-block0-fees-to-curb-memecoin-sniping-from-dec-4/" rel="noopener">crypto.news</a>). Non-deployer buys in block 0 fell only from 26.3% to 19.2%, and bundlers moved to block 1 (<a href="https://cryptobriefing.com/pump-fun-bundlers-shift-block-1-fee/" rel="noopener">Crypto Briefing</a>). The plates are renders.</p>
   </div>
 </section>
 
@@ -173,16 +170,15 @@
 <section class="beat" data-beat aria-labelledby="beat-h">
   <div class="beat-pin">
     <h2 class="beat-words" id="beat-h" data-words>
-      <span class="ln"><span class="w">Same</span> <span class="w">window.</span></span>
-      <span class="ln"><span class="w">Same</span> <span class="w">price.</span></span>
-      <span class="ln"><span class="w">Same</span> <span class="w">rules.</span></span>
+      <span class="ln">Same window.</span>
+      <span class="ln">Same price.</span>
+      <span class="ln">Same rules.</span>
     </h2>
     <div class="stack" data-stack aria-hidden="true">
-      <div class="stack-words"><span>SAME</span><span>SAME</span><span>SAME</span><span>SAME</span></div>
-      <span class="tag stack-tag t1">dev: same price</span>
-      <span class="tag stack-tag t2">50 wallets = 1 wallet</span>
-      <span class="tag stack-tag t3">23 of 23 wallets, one price</span>
-      <span class="tag stack-tag t4">no token before the close</span>
+      <div class="srow r1"><span class="tag stack-tag">dev: same price</span><span class="sw">SAME</span><span></span></div>
+      <div class="srow r2"><span></span><span class="sw is-field">SAME</span><span class="tag stack-tag">50 wallets = 1 wallet</span></div>
+      <div class="srow r3"><span class="tag stack-tag">23 of 23, one price</span><span class="sw">SAME</span><span></span></div>
+      <div class="srow r4"><span></span><span class="sw">SAME</span><span class="tag stack-tag is-field">no token before the close</span></div>
     </div>
   </div>
 </section>
@@ -190,11 +186,12 @@
 <!-- ============ HOW ============ -->
 <section class="sec how" id="how" aria-labelledby="how-h">
   <div class="wrap">
-    <div class="sec-head">
-      <h2 id="how-h">How an opening works</h2>
-      <p>Five steps. Each one is a program instruction anyone can check on chain once EVEN is live.</p>
-    </div>
     <div class="how-grid" data-story>
+      <div class="how-side">
+      <div class="how-head">
+        <h2 id="how-h">How an opening works</h2>
+        <p>Five program instructions. Anyone can check each one on chain once EVEN is live.</p>
+      </div>
       <div class="how-list" role="tablist" aria-label="Steps" aria-orientation="vertical">
         <button role="tab" aria-selected="true" aria-controls="st-0" id="tb-0" data-step="0"><b>1</b><span><strong>Commit</strong><em>Anyone commits SOL from any wallet. No token exists yet, so nobody can buy early.</em></span><i class="prog"></i></button>
         <button role="tab" aria-selected="false" aria-controls="st-1" id="tb-1" data-step="1" tabindex="-1"><b>2</b><span><strong>Window closes</strong><em>10 to 20 minutes, set before the opening. 60 for Flagship.</em></span><i class="prog"></i></button>
@@ -206,6 +203,7 @@
           <button type="button" class="icon-btn" data-story-pause aria-pressed="false" aria-label="Pause the steps"><svg class="ic ic-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg></button>
           <button type="button" class="icon-btn" data-next aria-label="Next step"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
         </div>
+      </div>
       </div>
 
       <div class="stage-win">
@@ -254,7 +252,7 @@
               <span class="big num" data-vest-pct>0%</span>
               <div class="meter" data-meter><i data-meter-fill></i></div>
               <div class="meter-axis"><span>Day 0</span><span data-vest-end>Day 30</span></div>
-              <p class="panel-note">Linear, in an account the dev can't shorten. Same price as everyone at the open.</p>
+              <p class="panel-note">Linear, in an account the dev can’t shorten. Same price as everyone at the open.</p>
             </div>
           </div>
         </div>
@@ -277,10 +275,10 @@
         <input id="bw" type="range" min="1" max="50" value="1" data-bw>
       </div>
       <div class="bundle-read">
-        <div><span class="lbl">One wallet gets</span><span class="bnum" data-b1>0</span></div>
-        <div><span class="lbl" data-bn-label>1 wallet, in total</span><span class="bnum" data-bn>0</span></div>
+        <div><span class="lbl">All in 1 wallet</span><span class="bnum" data-b1>0</span></div>
+        <div><span class="lbl" data-bn-label>Spread over 1 wallet, total</span><span class="bnum" data-bn>0</span></div>
       </div>
-      <p class="fine">Tokens, model opening of 40 SOL. Edge from splitting: <b data-bedge>0 tokens</b>.</p>
+      <p class="fine">Tokens, model opening of 40 SOL. <span data-beach>One wallet holds all of it.</span> Edge from splitting: <b data-bedge>0 tokens</b>.</p>
     </div>
   </div>
 </section>
@@ -288,68 +286,57 @@
 <!-- ============ RULES ============ -->
 <section class="sec rules" id="rules" aria-labelledby="rules-h">
   <div class="wrap">
-    <div class="sec-head">
-      <h2 id="rules-h">The rules, in numbers</h2>
-      <p>Two lanes on the same rules. Flagship needs a live product and holds the dev longer.</p>
-    </div>
     <dl class="strip">
-      <div><dt>Opening cap</dt><dd><span class="sn">25</span><span class="su">%</span></dd><p>of supply at most. The rest trades on the curve.</p></div>
+      <div><dt>Opening cap</dt><dd><span class="sn">25</span><span class="su">%</span></dd><p>of supply at most.</p></div>
       <div><dt>Window</dt><dd><span class="sn">10-20</span><span class="su">min</span></dd><p>Set before the opening. Flagship runs 60.</p></div>
       <div><dt>Dev vest</dt><dd><span class="sn">30</span><span class="su">days</span></dd><p>Linear. Flagship vests over 90.</p></div>
       <div><dt>Exemptions</dt><dd><span class="sn">0</span></dd><p>No instruction exists to exempt a wallet.</p></div>
       <div><dt>Fee, proposed</dt><dd><span class="sn">1.25</span><span class="su">%</span></dd><p>Meteora 0.25, creator 0.50, platform 0.50.</p></div>
     </dl>
+    <div class="rules-foot">
+      <h2 id="rules-h">The rules, in numbers.</h2>
+      <p>Flagship needs a live product and holds the dev longer.</p>
+    </div>
   </div>
 </section>
 
 <!-- ============ RECEIPT ============ -->
 <section class="sec receipt" id="receipt" aria-labelledby="receipt-h">
-  <div class="wrap">
-    <div class="sec-head">
+  <div class="wrap rc-grid">
+    <div class="rc-side">
       <h2 id="receipt-h">Every opening ends in a receipt.</h2>
+      <p class="rc-lede">Built from your commit above.</p>
+      <p class="small-print"><b>Enforced:</b> one price per SOL, no exemptions, a locked dev vest, a full refund under the minimum raise. <b>Not promised:</b> a coin can still go to zero, and a whale still gets a big slice. EVEN ships after an audit.</p>
     </div>
-    <div class="rc-grid">
-      <div class="rc-table-wrap">
-        <div class="rc-bar"><span>Model receipt. Live rows link to Solscan.</span></div>
-        <table class="rc" data-rc>
-          <thead><tr><th scope="col" class="c-sig">Signature</th><th scope="col">Time</th><th scope="col">Instruction</th><th scope="col" class="r">SOL</th></tr></thead>
-          <tbody data-rc-body><tr><td class="c-sig"><samp class="sig">pending</samp></td><td class="num">+02:14</td><td><span class="ins ">commit</span></td><td class="r num">1.00</td></tr><tr><td class="c-sig"><samp class="sig">pending</samp></td><td class="num">+15:00</td><td><span class="ins ">close</span></td><td class="r num">40.00</td></tr><tr><td class="c-sig"><samp class="sig">pending</samp></td><td class="num">+15:00</td><td><span class="ins ins-buy">buy</span></td><td class="r num">40.00</td></tr><tr><td class="c-sig"><samp class="sig">pending</samp></td><td class="num">+15:00</td><td><span class="ins ">split</span></td><td class="r num">0.00</td></tr><tr><td class="c-sig"><samp class="sig">pending</samp></td><td class="num">day 30</td><td><span class="ins ">vest</span></td><td class="r num">1.00</td></tr></tbody>
-        </table>
+    <div class="slip" data-term aria-label="Model receipt for your opening">
+      <div class="slip-head">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#m-eq"/></svg>
+        <span>EVEN opening receipt</span>
+        <span class="tag tag-sm">Model</span>
       </div>
-      <div class="term" data-term aria-label="Checks on the model opening">
-        <div class="term-head"><span>check</span><span class="tag tag-sm">Model</span></div>
-        <ol class="term-lines" data-term-lines><li><span class="ok" aria-hidden="true"></span><span>23 commits, 40.00 SOL</span></li><li><span class="ok" aria-hidden="true"></span><span>0.3204 per 1M for all 23</span></li><li><span class="ok" aria-hidden="true"></span><span>one buy, 0 in front</span></li><li><span class="ok" aria-hidden="true"></span><span>you get 3.12M tokens</span></li><li><span class="ok" aria-hidden="true"></span><span>dev vests 30 days</span></li></ol>
-      </div>
+      <table class="rc" data-rc>
+        <thead><tr><th scope="col">Time</th><th scope="col">Instruction</th><th scope="col" class="r">SOL</th></tr></thead>
+        <tbody data-rc-body><tr><td class="num">+02:14</td><td>commit</td><td class="r num">1.00</td></tr><tr><td class="num">+15:00</td><td>close</td><td class="r num">40.00</td></tr><tr><td class="num">+15:00</td><td>buy</td><td class="r num">40.00</td></tr><tr><td class="num">+15:00</td><td>split</td><td class="r num">0.00</td></tr><tr><td class="num">day 30</td><td>vest</td><td class="r num">1.00</td></tr></tbody>
+      </table>
+      <div class="slip-total"><span>Price, all 23 wallets</span><b class="num" data-rc-price>0.3204</b></div>
+      <ol class="term-lines" data-term-lines><li><span class="ok" aria-hidden="true"></span><span>one buy, 0 in front</span></li><li><span class="ok" aria-hidden="true"></span><span>you get 3.12M tokens</span></li><li><span class="ok" aria-hidden="true"></span><span>dev vests 30 days</span></li></ol>
+      <p class="slip-foot">Model. Each line gets a Solscan link once live.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ LIMITS ============ -->
-<section class="sec limits" id="limits" aria-labelledby="limits-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 id="limits-h">What it enforces, and what it can't</h2>
-    </div>
-    <div class="lim-grid">
-      <div class="lim">
-        <h3>The program enforces</h3>
-        <ul>
-          <li><b>One price per SOL,</b> the dev's included.</li>
-          <li><b>No exemptions.</b></li>
-          <li><b>The dev's vest</b> can't be shortened.</li>
-          <li><b>A full refund</b> if the raise falls short.</li>
-        </ul>
-      </div>
-      <div class="lim lim-no">
-        <h3>It can't promise</h3>
-        <ul>
-          <li><b>Not rug-proof.</b> A coin can still go to zero.</li>
-          <li><b>Fair per SOL,</b> not per person.</li>
-          <li><b>Not live yet.</b> It ships after an audit.</li>
-          <li><b>pump.fun could copy it.</b></li>
-        </ul>
-      </div>
-    </div>
+<!-- ============ PRESS: the commit, poster size ============ -->
+<section class="press" id="press" aria-labelledby="press-h">
+  <div class="wrap press-wrap">
+    <h2 id="press-h" class="press-h">Hold it.</h2>
+    <button class="keycap keycap-xl" type="button" data-commit-xl aria-describedby="press-out">
+      <span class="keycap-face">
+        <i class="keycap-fill" aria-hidden="true"></i>
+        <span class="keycap-label">Commit</span>
+        <kbd data-mod>⌘</kbd><kbd>↩</kbd>
+      </span>
+    </button>
+    <p class="press-out" id="press-out" data-press-out aria-live="polite">Your 1.0 SOL drops into the model opening and fills at the same price as all 23 wallets. Nothing is sent.</p>
   </div>
 </section>
 

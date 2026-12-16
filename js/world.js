@@ -199,7 +199,9 @@ export function tagOnFront(g, text, hgt = 0.2) {
   const p = printPlane(tt, hgt);
   const u = g.userData;
   const w = hgt * tt.aspect;
-  p.position.set(-u.w / 2 + 0.12 + w / 2, 0.1 + hgt / 2, u.d / 2 + 0.004);
+  // left-aligned when the face has room, centred on narrow columns
+  const x = w > u.w - 0.24 ? 0 : -u.w / 2 + 0.12 + w / 2;
+  p.position.set(x, 0.1 + hgt / 2, u.d / 2 + 0.004);
   g.add(p);
   return p;
 }

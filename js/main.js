@@ -7,7 +7,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduced) document.documentElement.classList.add('reduced');
 document.documentElement.classList.add('ready');
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-if (!isMac) { const m = $('[data-mod]'); if (m) m.textContent = 'Ctrl'; }
+if (!isMac) $$('[data-mod]').forEach((k) => { k.textContent = 'Ctrl'; });
 
 // ---------- the model state, shared by every section ----------
 const OTHERS = 39;           // the loop's 22 model wallets, dev and 7XK…3F included
@@ -62,6 +62,7 @@ function renderCard() {
     : `tokens, ${n} × ${fmt.tok(r.perWallet.tokens)}`;
   if (closed) pxCells.forEach(({ odo }) => odo.set(priceStr()));
   renderReceipt();
+  if (pressOut && !pressOut.querySelector('b')) pressOut.textContent = pressIdle();
 }
 
 $$('[data-lane]').forEach((b) => b.addEventListener('click', () => {
@@ -89,60 +90,78 @@ amt.addEventListener('input', () => {
 });
 amt.addEventListener('blur', () => { amt.value = state.mine.toFixed(1); });
 
-// hold-to-commit keycap
+// hold-to-commit keycaps: the fill runs left to right inside the key for 620ms, then it commits
+const HOLD_MS = 620;
+function holdKey(btn, { onHold, onDone, onShort, onIdle }) {
+  const label = $('.keycap-label', btn);
+  let t = 0, busy = false, shortT = 0;
+  const done = () => {
+    if (busy) return;
+    busy = true;
+    clearTimeout(t);
+    btn.classList.remove('is-holding');
+    btn.classList.add('is-done', 'is-down');
+    label.textContent = 'Committed';
+    onDone();
+    setTimeout(() => { btn.classList.remove('is-done', 'is-down'); label.textContent = 'Commit'; busy = false; }, 1800);
+  };
+  btn.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || busy) return;
+    btn.setPointerCapture(e.pointerId);
+    btn.classList.add('is-down', 'is-holding');
+    onHold();
+    t = setTimeout(done, HOLD_MS);
+  });
+  const cancel = () => {
+    clearTimeout(t);
+    if (busy) return;
+    const was = btn.classList.contains('is-holding');
+    btn.classList.remove('is-down', 'is-holding');
+    if (!was) return onIdle();
+    onShort();
+    clearTimeout(shortT); shortT = setTimeout(() => { if (!busy) onIdle(); }, 1600);
+  };
+  btn.addEventListener('pointerup', cancel);
+  btn.addEventListener('pointercancel', cancel);
+  // pointer clicks need the hold; a keyboard click (detail 0) commits straight away
+  btn.addEventListener('click', (e) => {
+    if (e.detail !== 0) { e.preventDefault(); return; }
+    if (btn.type === 'submit') return;
+    btn.classList.add('is-down'); setTimeout(done, 120);
+  });
+  return { press: () => { btn.classList.add('is-down'); setTimeout(done, 120); } };
+}
+
 const key = $('[data-commit]');
-const keyLabel = $('.keycap-face span', key);
 const note = $('[data-note]');
-let holdT = 0, committing = false;
 function setNote(kind) {
   if (kind === 'idle') note.innerHTML = 'Hold to commit. Your block drops into the model opening. Nothing is sent.';
   if (kind === 'hold') note.innerHTML = 'Keep holding…';
+  if (kind === 'short') note.innerHTML = 'Hold it a little longer, until the key fills.';
   if (kind === 'done') note.innerHTML = `<b>Your ${fmt.sol(state.mine, 1)} SOL block is in.</b> It lands last. At the close it fills at the same price as all 23 wallets. Nothing was sent.`;
 }
-function doCommit() {
-  if (committing) return;
-  committing = true;
-  clearTimeout(holdT);
-  key.classList.remove('is-holding');
-  key.classList.add('is-done');
-  keyLabel.textContent = 'Committed';
-  setNote('done');
-  if (heroApi) heroApi.commit(state.mine);
-  setTimeout(() => {
-    key.classList.remove('is-done', 'is-down');
-    keyLabel.textContent = 'Commit';
-    committing = false;
-  }, 1800);
-}
-key.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
-  key.setPointerCapture(e.pointerId);
-  key.classList.add('is-down', 'is-holding');
-  setNote('hold');
-  holdT = setTimeout(doCommit, 620);
+const cardKey = holdKey(key, {
+  onHold: () => setNote('hold'), onShort: () => setNote('short'), onIdle: () => setNote('idle'),
+  onDone: () => { setNote('done'); if (heroApi) heroApi.commit(state.mine); },
 });
-let shortT = 0;
-const cancelHold = () => {
-  clearTimeout(holdT);
-  if (committing) return;
-  const wasHolding = key.classList.contains('is-holding');
-  key.classList.remove('is-down', 'is-holding');
-  if (!wasHolding) return setNote('idle');
-  // released too early: say so, then settle back
-  note.innerHTML = 'Hold it a little longer. The ring has to close.';
-  clearTimeout(shortT); shortT = setTimeout(() => { if (!committing) setNote('idle'); }, 1600);
-};
-key.addEventListener('pointerup', cancelHold);
-key.addEventListener('pointercancel', cancelHold);
-key.addEventListener('click', (e) => { if (e.detail !== 0) e.preventDefault(); }); // pointer clicks need the hold
-card.addEventListener('submit', (e) => {
-  e.preventDefault();
-  key.classList.add('is-down');
-  setTimeout(doCommit, 120);
-});
+card.addEventListener('submit', (e) => { e.preventDefault(); cardKey.press(); });
 document.addEventListener('keydown', (e) => {
   const inScope = card.contains(document.activeElement) || document.activeElement === document.body;
-  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && inScope) { e.preventDefault(); key.classList.add('is-down'); setTimeout(doCommit, 120); }
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && inScope) { e.preventDefault(); cardKey.press(); }
+});
+
+// the poster key: the same hold, and it prints the result from the model
+const pressOut = $('[data-press-out]');
+function pressIdle() { return `Your ${fmt.sol(state.mine, 1)} SOL drops into the model opening and fills at the same price as all 23 wallets. Nothing is sent.`; }
+holdKey($('[data-commit-xl]'), {
+  onHold: () => { pressOut.textContent = 'Keep holding…'; },
+  onShort: () => { pressOut.textContent = 'A little longer, until the key fills.'; },
+  onIdle: () => { pressOut.textContent = pressIdle(); },
+  onDone: () => {
+    const r = run();
+    pressOut.innerHTML = `<b>In.</b> ${fmt.sol(state.mine, 1)} SOL buys ${fmt.tok(r.myTokens)} tokens at ${fmt.perM(r.price)} SOL per 1M. The dev and 7XK…3F pay the same. Nothing was sent.`;
+    if (heroApi) heroApi.commit(state.mine);
+  },
 });
 
 // ---------- hero scene (three.js loaded on demand) ----------
@@ -182,28 +201,28 @@ const cmp = $('[data-cmp]');
 const cmpRange = $('[data-cmp-range]');
 cmpRange.addEventListener('input', () => cmp.style.setProperty('--pos', cmpRange.value + '%'));
 
-// ---------- kinetic beat, scroll-scrubbed ----------
+// ---------- kinetic beat: one phrase at a time, alone on screen, then SAME stamps in ----------
 const beat = $('[data-beat]');
-const words = $$('.w', beat);
+const lines = $$('.ln', beat);
 const stack = $('[data-stack]');
 function beatScroll() {
   if (reduced) return;
   const r = beat.getBoundingClientRect();
   const span = r.height - innerHeight;
   const p = Math.min(1, Math.max(0, -r.top / span));
-  const wp = Math.min(1, p / 0.55);
-  words.forEach((w, i) => {
-    const a = i / words.length, b = (i + 1) / words.length;
-    const o = Math.min(1, Math.max(0, (wp - a) / (b - a)));
-    w.style.setProperty('--o', (0.08 + 0.92 * o).toFixed(3));
+  // each phrase owns a slice: it lands fast (first 15%), holds, then cuts
+  const n = lines.length, end = 0.62;
+  lines.forEach((ln, i) => {
+    const a = (i / n) * end, b = ((i + 1) / n) * end;
+    const k = (p - a) / (b - a);
+    const on = i === 0 ? k < 1 : k >= 0 && k < 1;
+    const inP = i === 0 ? 1 : Math.min(1, Math.max(0, k / 0.15));
+    const e = 1 - Math.pow(1 - inP, 3);
+    ln.style.opacity = on ? '1' : '0';
+    ln.style.transform = on ? `translateY(${((1 - e) * 0.1).toFixed(3)}em) scale(${(1.05 - 0.05 * e).toFixed(3)})` : 'none';
   });
-  // hand-off, never a blend: the words clear out before SAME stamps in
-  const out = Math.min(1, Math.max(0, (p - 0.58) / 0.08));
-  const s = Math.min(1, Math.max(0, (p - 0.68) / 0.22));
+  const s = Math.min(1, Math.max(0, (p - 0.66) / 0.22));
   stack.style.setProperty('--s', s.toFixed(3));
-  const wEl = $('[data-words]');
-  wEl.style.opacity = (1 - out).toFixed(3);
-  wEl.style.transform = `translateY(${(-24 * out).toFixed(1)}px)`;
 }
 let beatRaf = 0;
 addEventListener('scroll', () => { if (!beatRaf) beatRaf = requestAnimationFrame(() => { beatRaf = 0; beatScroll(); }); }, { passive: true });
@@ -380,7 +399,8 @@ function renderBundle() {
   const one = settle({ total: 40, mine: B_SOL, wallets: 1, minRaise: MIN_RAISE });
   const many = settle({ total: 40, mine: B_SOL, wallets: n, minRaise: MIN_RAISE });
   $('[data-bw-label]').textContent = n === 1 ? '1 wallet' : `${n} wallets`;
-  $('[data-bn-label]').textContent = n === 1 ? '1 wallet, in total' : `${n} wallets, in total`;
+  $('[data-bn-label]').textContent = n === 1 ? 'Spread over 1 wallet, total' : `Spread over ${n} wallets, total`;
+  $('[data-beach]').textContent = n === 1 ? 'One wallet holds all of it.' : `Each of the ${n} wallets holds ${fmt.tok(many.splitTotal / n)}.`;
   b1.set(fmt.tok(one.myTokens));
   bn.set(fmt.tok(many.splitTotal));
   const edge = Math.round(many.splitTotal - one.myTokens);
@@ -397,17 +417,16 @@ function renderReceipt() {
   const lane = LANES[state.lane];
   const win = `+${String(lane.windowMin).padStart(2, '0')}:00`;
   const rows = [
-    ['pending', '+02:14', 'commit', `${fmt.sol(state.mine)}`, 'Your commit, into escrow'],
-    ['pending', win, 'close', `${fmt.sol(r.total)}`, '23 commits in'],
-    ['pending', win, 'buy', `${fmt.sol(r.used)}`, 'One aggregate buy'],
-    ['pending', win, 'split', `${fmt.sol(r.myRefund)}`, `${fmt.tok(r.myTokens)} tokens to you`],
-    ['pending', `day ${lane.vestDays}`, 'vest', '1.00', 'Dev, same price'],
+    ['+02:14', 'commit', fmt.sol(state.mine)],
+    [win, 'close', fmt.sol(r.total)],
+    [win, 'buy', fmt.sol(r.used)],
+    [win, 'split', fmt.sol(r.myRefund)],
+    [`day ${lane.vestDays}`, 'vest', '1.00'],
   ];
-  rcBody.innerHTML = rows.map(([sig, time, ins, sol]) =>
-    `<tr><td class="c-sig"><samp class="sig">${sig}</samp></td><td class="num">${time}</td><td><span class="ins ${ins === 'buy' ? 'ins-buy' : ''}">${ins}</span></td><td class="r num">${sol}</td></tr>`).join('');
+  rcBody.innerHTML = rows.map(([time, ins, sol]) =>
+    `<tr><td class="num">${time}</td><td><span class="ins ${ins === 'buy' ? 'ins-buy' : ''}">${ins}</span></td><td class="r num">${sol}</td></tr>`).join('');
+  $('[data-rc-price]').textContent = fmt.perM(r.price);
   const lines = [
-    ['ok', `23 commits, ${fmt.sol(r.total)} SOL`],
-    ['ok', `${fmt.perM(r.price)} per 1M for all 23`],
     ['ok', 'one buy, 0 in front'],
     ['ok', `you get ${fmt.tok(r.myTokens)} tokens`],
     ['ok', `dev vests ${lane.vestDays} days`],

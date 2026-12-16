@@ -1,7 +1,7 @@
 // Bakes the site's plates from the same world the hero runs: same camera, light and material.
 import { createWorld, makeBlock, makeBlob, tagOnFront, topWord, textTexture, printPlane, rng, layoutRows, COL } from './world.js';
-import { heroCommits } from './hero.js';
-import { RoundedBoxGeometry, Mesh } from '../vendor/three.module.js';
+import { heroCommits, rowLayout, heightOf, HP, D, ROW_TURN, ROW_LIGHT } from './hero.js';
+import { RoundedBoxGeometry, Mesh, Group } from '../vendor/three.module.js';
 
 const q = new URLSearchParams(location.search);
 const scene = q.get('scene') || 'uneven';
@@ -10,11 +10,11 @@ const canvas = document.getElementById('c');
 canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
 
 await Promise.all([document.fonts.load('500 56px "Geist Mono"'), document.fonts.load('600 220px "Geist"'), document.fonts.load('600 66px "Geist"')]);
-const world = createWorld(canvas, { background: COL.field, dpr: 1, preserve: true, light: q.get('light') ? JSON.parse(q.get('light')) : undefined });
+const rowScene = ['uneven', 'even', 'hero-still', 'share'].includes(scene);
+const world = createWorld(canvas, { background: COL.field, dpr: 1, preserve: true, light: q.get('light') ? JSON.parse(q.get('light')) : rowScene ? ROW_LIGHT : undefined });
 world.resize(W, H);
 const S = world.scene;
 
-const HP = 0.95, L = 7.6, D = 1.05, RG = 0.16, ROWS = 3;
 function groundWord(text, hgt, { x = 0, z = 0, color = COL.paper, font = '600 120px "Geist"', box = false, mono = false } = {}) {
   const tt = textTexture(text, { font: mono ? '500 64px "Geist Mono"' : font, box, color, boxColor: color, pad: mono ? 20 : 6, letter: mono ? 2 : -4 });
   const p = printPlane(tt, hgt, { lit: false });
@@ -25,46 +25,49 @@ function groundWord(text, hgt, { x = 0, z = 0, color = COL.paper, font = '600 12
 }
 
 function blocksScene(even) {
-  const r = rng(11);
-  const lay = layoutRows(heroCommits(1), { rows: ROWS, L, D, gap: 0.14, rowGap: RG });
+  const S = new Group();
+  S.rotation.y = ROW_TURN;
+  world.scene.add(S);
+  const list = heroCommits(1);
+  const lay = rowLayout(list);
+  const L = lay.L;
   if (!even) {
-    lay.forEach((c) => {
-      const h = c.sol >= 6 ? 3.3 : c.tag ? 1.25 + r() * 1.2 : 0.45 + r() * 2.3;
-      const g = makeBlock(world, c.w, c.d, h);
-      g.position.set(c.x, 0, c.z);
-      if (c.tag) tagOnFront(g, c.tag, 0.45);
-      const b = makeBlob(c.w, c.d); b.position.set(c.x, 0.003, c.z);
+    list.forEach((c, i) => {
+      const o = lay.open[i];
+      const g = makeBlock(world, o.w, D, heightOf(c.sol));
+      g.position.set(o.x, 0, 0);
+      if (c.tag) tagOnFront(g, c.tag, c.sol >= 6 ? 0.27 : 0.3);
+      const b = makeBlob(o.w, D); b.position.set(o.x, 0.003, 0);
       S.add(g, b);
     });
   } else {
-    const SD = ROWS * D + (ROWS - 1) * RG;
-    const slab = new Mesh(new RoundedBoxGeometry(L, HP, SD, 5, 0.075), world.mat);
+    const slab = new Mesh(new RoundedBoxGeometry(L, HP, D, 5, 0.075), world.mat);
     slab.castShadow = slab.receiveShadow = true;
     slab.position.set(0, HP / 2, 0);
-    const b = makeBlob(L, SD, 0.6);
-    const w = topWord('ONE PRICE', L * 0.82, SD * 0.62);
-    w.mesh.position.set(-L / 2 + 0.32 + w.w / 2, HP + 0.004, -0.1);
+    const b = makeBlob(L, D, 0.6);
+    const w = topWord('ONE PRICE', L * 0.84, D * 0.7);
+    w.mesh.position.set(-L / 2 + 0.36 + w.w / 2, HP + 0.004, -0.02);
     S.add(slab, b, w.mesh);
-    const closed = layoutRows(heroCommits(1), { rows: ROWS, L, D: SD / ROWS, gap: 0, rowGap: 0 });
-    closed.forEach((c) => {
+    list.forEach((c, i) => {
       if (!c.tag) return;
-      const g = makeBlock(world, c.w, c.d, HP);
+      const o = lay.open[i];
+      const g = makeBlock(world, o.w, D, HP);
       g.userData.mesh.visible = false;
-      g.position.set(c.x, 0, c.z);
-      tagOnFront(g, c.tag, 0.45);
+      g.position.set(lay.closed[i].x, 0, 0);
+      tagOnFront(g, c.tag, c.sol >= 6 ? 0.27 : 0.3);
       S.add(g);
     });
   }
 }
 
 if (scene === 'uneven' || scene === 'even') {
-  world.frame({ unitsH: 10.2, fx: 0.6, fy: 0.66 });
+  world.frame({ unitsH: 8.4, fx: 0.52, fy: 0.84 });
   blocksScene(scene === 'even');
 }
 if (scene === 'hero-still' || scene === 'share') {
-  if (scene === 'share') world.frame({ unitsH: 8.6, fx: 0.73, fy: 0.6 });
-  else world.frame({ unitsH: 12, fx: 0.37, fy: 0.75 });
-  blocksScene(true);
+  if (scene === 'share') world.frame({ unitsH: 10.4, fx: 0.7, fy: 0.66 });
+  else world.frame({ unitsH: 11, fx: 0.355, fy: 0.78 });
+  blocksScene(scene === 'share');
 }
 if (scene === 'bundle') {
   world.frame({ unitsH: 5.4, fx: 0.5, fy: 0.58 });
