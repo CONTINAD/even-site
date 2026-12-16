@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVEN: one opening price for everyone</title>
+<meta name="description" content="EVEN is a Solana launchpad where every launch opens in a public window and everyone, the dev included, pays one price per SOL.">
+<meta name="theme-color" content="#f7f4ec">
+<meta property="og:title" content="EVEN: one opening price for everyone">
+<meta property="og:description" content="Every launch opens at one price for everyone, the dev included.">
+<meta property="og:image" content="assets/share.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="assets/share.jpg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="js/model.js">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13"/><path d="M15 5.5v13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3"/><path d="M3 3v5.3h5.3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-refund" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+  <symbol id="i-yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></symbol>
+  <symbol id="i-wallets" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 3h10"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav__in">
+    <a class="brand" href="#top" aria-label="EVEN home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
+      <span>EVEN</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#problem">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#rules">Rules</a>
+      <a href="#proof">Proof</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <div class="nav__end">
+      <a class="btn btn--accent btn--sm js-run" href="#model">Run the model</a>
+      <button class="nav__menu" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <nav aria-label="Sections, phone">
+      <a href="#problem">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#rules">Rules</a>
+      <a href="#proof">Proof</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <div class="sheet__cta">
+      <a class="btn btn--accent js-run" href="#model">Run the model</a>
+      <button class="btn btn--line js-soon" data-soon="schedule" type="button">Schedule an opening <small class="btn__note">after audit</small></button>
+    </div>
+  </div>
+</header>
+
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 32 32">
+    <rect x="2.25" y="9.25" width="27.5" height="13.5" rx="6.75" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <rect x="12" y="12.75" width="8" height="6.5" rx="3.25" fill="var(--mark-bubble, #49a754)"/>
+    <path d="M9.25 12.5v7M22.75 12.5v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__top">
+    <h1 id="hero-title" class="hero__title"><span class="w">One</span> <span class="w">price</span> <span class="w">for</span> <span class="w">everyone.</span><br><span class="w">The</span> <span class="w">dev</span> <span class="w">included.</span></h1>
+    <p class="hero__lede">EVEN is a Solana launchpad where every launch opens in a short public window. All commits buy in one first transaction, so everyone gets the same price per SOL.</p>
+    <div class="hero__cta">
+        <a class="btn btn--accent js-run" href="#model">Run the model <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <button class="btn btn--line js-soon" data-soon="schedule" type="button"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> Schedule an opening <small class="btn__note">after audit</small></button>
+      </div>
+  </div>
+
+  <div class="band">
+  <div class="wrap">
+    <div class="stage" id="stage">
+      <figure class="art art--level" aria-hidden="true">
+        <div class="lvl">
+          <i class="lvl__shadow"></i>
+          <img class="art__img" src="assets/art/hero-level-empty.webp" width="2000" height="715" alt="" decoding="async" fetchpriority="high">
+          <img class="bub" id="bubble" src="assets/art/bubble.webp" width="260" height="106" alt="" decoding="async">
+        </div>
+      </figure>
+
+      <div class="model" id="model" aria-label="Opening model" tabindex="-1">
+        <div class="model__head">
+          <div class="model__name">
+            <strong>$EXAMPLE</strong>
+            <span class="tag" title="Real math on example inputs. Nothing here is live data.">Model</span>
+          </div>
+          <div class="seg" role="tablist" aria-label="Lane">
+            <button role="tab" aria-selected="true" data-lane="openings" type="button">Openings</button>
+            <button role="tab" aria-selected="false" data-lane="flagship" type="button">Flagship</button>
+          </div>
+        </div>
+
+        <div class="model__clock">
+          <div>
+            <div class="model__phase" id="phase">Window open</div>
+            <div class="model__time" id="clock" aria-live="off">15:00</div>
+            <div class="model__speed" id="speed">15 min shown in 10 s</div>
+          </div>
+          <div class="model__pot">
+            <div class="pot__nums"><span id="potNow">0.00</span> <span class="dim">of</span> <span id="potGoal">40.00</span> <span class="dim" id="potUnit">SOL</span></div>
+            <div class="pot__bar" aria-hidden="true">
+              <i class="pot__fill" id="potFill"></i>
+              <i class="pot__mark pot__mark--min" id="minMark"><b>min</b></i>
+              <i class="pot__mark pot__mark--cap" id="capMark"><b>cap</b></i>
+            </div>
+          </div>
+          <button class="iconbtn" id="drillToggle" type="button" aria-label="Pause the drill"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        </div>
+
+        <div class="rows" role="table" aria-label="Commits in this model opening">
+          <div class="rows__head" role="row"><span role="columnheader">Wallet</span><span role="columnheader">Committed</span><span role="columnheader">SOL per 1M</span><span role="columnheader">Tokens</span></div>
+          <div class="rows__body" id="rows"></div>
+          <i class="levelline" id="levelline" aria-hidden="true"></i>
+          <span class="atclose" id="acP">Price set at close</span>
+        </div>
+
+        <div class="controls">
+          <label class="ctl">
+            <span class="ctl__top"><span>Total raise</span><output id="totalOut">40 SOL</output></span>
+            <input type="range" id="total" min="5" max="200" step="1" value="40">
+          </label>
+          <label class="ctl">
+            <span class="ctl__top"><span>Your commit</span><output id="mineOut">1.00 SOL</output></span>
+            <input type="range" id="mine" min="0.1" max="10" step="0.1" value="1">
+          </label>
+          <div class="ctl ctl--split">
+            <span class="ctl__top"><span>Split across</span><output id="splitOut">1 wallet</output></span>
+            <div class="seg seg--sm" role="radiogroup" aria-label="Wallets">
+              <button role="radio" aria-checked="true" data-wallets="1" type="button">1 wallet</button>
+              <button role="radio" aria-checked="false" data-wallets="50" type="button">50 wallets</button>
+            </div>
+          </div>
+          <div class="ctl ctl--min">
+            <span class="ctl__top"><span>Min raise</span><output id="minOut">10 SOL</output></span>
+            <div class="stepper">
+              <button type="button" data-min="-5" aria-label="Lower the minimum raise">&minus;</button>
+              <button type="button" data-min="5" aria-label="Raise the minimum raise">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout" id="readout" aria-live="off">
+          <div><span>One price <svg class="ic stamp" id="stamp" aria-hidden="true"><use href="#i-check"/></svg></span><strong id="rPrice">0.3205</strong><em>SOL per 1M</em></div>
+          <div><span>You get</span><strong id="rMine">0</strong><em id="rMineNote">tokens</em></div>
+          <div><span>Opening used</span><strong id="rCap">0%</strong><em>cap 25%</em></div>
+          <div><span>Refunded to you</span><strong id="rRefund">0.00</strong><em>SOL</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="wrap">
+    <p class="assume">Model: constant-product curve with 300 SOL and 1.073B tokens of virtual reserves, 1B supply, 1.25% fee on the one opening buy, opening capped at 25% of supply. Real curves are set per opening. Nothing here is live data.</p>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="sec problem" id="problem" aria-labelledby="problem-title">
+  <div class="wrap">
+    <div class="problem__head">
+      <h2 id="problem-title" class="h2">Block 0 got a fee.<br>Bundlers moved to block&nbsp;1.</h2>
+      <p class="body">On 4 Dec 2026 pump.fun put a 1% fee on non-deployer buys in the creation block. Those buys only fell from 26.3% to 19.2% of the block, and pump.fun’s founder said it “isn’t a victory lap.”</p>
+    </div>
+
+    <div class="problem__grid">
+      <div class="pair" aria-label="pump.fun today against EVEN">
+        <figure class="pair__item">
+          <div class="plate plate--pair" role="img" aria-label="The level tipped about 9 degrees, its bubble pinned at the raised end">
+            <div class="lvl lvl--pair" style="--r: 1.16deg">
+              <i class="lvl__shadow"></i>
+              <img class="art__img" src="assets/art/hero-level-empty.webp" width="2000" height="715" alt="" loading="lazy" decoding="async">
+              <img class="bub" style="--b: 93; --sq: .92" src="assets/art/bubble.webp" width="260" height="106" alt="" decoding="async">
+            </div>
+          </div>
+          <figcaption><b>pump.fun today</b><span>The first block still tips to bundles.</span></figcaption>
+        </figure>
+        <figure class="pair__item">
+          <div class="plate plate--pair" role="img" aria-label="The same level dead flat, its bubble centred between the rings">
+            <div class="lvl lvl--pair" style="--r: 10.16deg">
+              <i class="lvl__shadow"></i>
+              <img class="art__img" src="assets/art/hero-level-empty.webp" width="2000" height="715" alt="" loading="lazy" decoding="async">
+              <img class="bub" style="--b: 0" src="assets/art/bubble.webp" width="260" height="106" alt="" decoding="async">
+            </div>
+          </div>
+          <figcaption><b>EVEN</b><span>One first buy. Everyone lands level.</span></figcaption>
+        </figure>
+      </div>
+      <div class="problem__data">
+        <article class="pcard pcard--blocks">
+        <div class="pcard__top"><h3>pump.fun, creation block</h3><a class="src" href="https://cryptobriefing.com/pump-fun-bundlers-shift-block-1-fee/" target="_blank" rel="noopener">Crypto Briefing <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+        <div class="blocks" id="blocks">
+          <div class="blocks__row">
+            <span class="blocks__k">Before 4 Dec</span>
+            <div class="blocks__bar"><i style="--v:.263"></i></div>
+            <span class="blocks__v">26.3%</span>
+          </div>
+          <div class="blocks__row">
+            <span class="blocks__k">After the fee</span>
+            <div class="blocks__bar"><i style="--v:.192"></i></div>
+            <span class="blocks__v">19.2%</span>
+          </div>
+          <div class="blocks__axis" aria-hidden="true"><span></span><div class="blocks__ticks"><span style="--x:0">0%</span><span style="--x:.5">50%</span><span style="--x:1">100%</span></div><span></span></div>
+          <p class="blocks__note">Share of the creation block bought by wallets other than the dev. The bundles did not stop: they moved to block 1, where the fee does not apply.</p>
+        </div>
+      </article>
+        <div class="exempt">
+      <div class="exempt__cell">
+        <p class="exempt__k">Pons V2, exempt list <a class="src" href="https://cryptonews.com/news/robinhood-chain-under-fire-analyst-exposes-18m-extraction/" target="_blank" rel="noopener">Cryptonews <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a></p>
+        <p class="exempt__v"><span class="num">32</span> wallets</p>
+        <p class="exempt__d">In 9 launches the creator plus exempt wallets held 82 to 86% of supply after the opening buys.</p>
+      </div>
+      <div class="exempt__cell exempt__cell--even">
+        <p class="exempt__k">EVEN, exempt list <span class="src src--plain">Program design</span></p>
+        <p class="exempt__v"><span class="num">0</span> wallets</p>
+        <p class="exempt__d">No exemption instruction exists. The program has four: <code>commit, close, claim, refund</code>.</p>
+      </div>
+    </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="sec how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="how__head">
+      <h2 id="how-title" class="h2">How an opening works</h2>
+      <button class="iconbtn iconbtn--label" id="storyToggle" type="button" aria-label="Pause the steps"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+    </div>
+    <div class="story" id="story">
+      <ol class="story__steps" role="tablist" aria-label="Steps">
+        <li><button role="tab" aria-selected="true" aria-controls="sp-0" id="st-0" type="button"><span class="n">1</span><span class="t">Schedule</span><span class="d">The dev sets a name, $TICKER, image, window and minimum raise.</span><i class="prog"></i></button></li>
+        <li><button role="tab" aria-selected="false" aria-controls="sp-1" id="st-1" type="button"><span class="n">2</span><span class="t">The window</span><span class="d">Anyone commits SOL from any wallet. Commits are public and live. No token exists yet, so nobody can buy early.</span><i class="prog"></i></button></li>
+        <li><button role="tab" aria-selected="false" aria-controls="sp-2" id="st-2" type="button"><span class="n">3</span><span class="t">The close</span><span class="d">The pool is created and every commit buys in one aggregate first buy. Nothing can sit in front of it.</span><i class="prog"></i></button></li>
+        <li><button role="tab" aria-selected="false" aria-controls="sp-3" id="st-3" type="button"><span class="n">4</span><span class="t">The claim</span><span class="d">Tokens split pro-rata per SOL. 50 wallets earn exactly what 1 wallet does.</span><i class="prog"></i></button></li>
+      </ol>
+
+      <div class="story__panes">
+        <div class="pane is-on" role="tabpanel" id="sp-0" aria-labelledby="st-0">
+          <figure class="art plate plate--obj" aria-hidden="true"><img class="art__img" src="assets/art/square-plate.webp" width="964" height="964" alt="" decoding="async"></figure>
+          <div class="mini mini--form">
+            <div class="mini__title"><span>New opening <span class="tag">Example</span></span></div>
+            <dl>
+              <div><dt>Name</dt><dd>Example Coin</dd></div>
+              <div><dt>Ticker</dt><dd>$EXAMPLE</dd></div>
+              <div><dt>Lane</dt><dd>Openings</dd></div>
+              <div><dt>Window</dt><dd><span class="chip">10</span><span class="chip is-on">15</span><span class="chip">20</span> min</dd></div>
+              <div><dt>Minimum raise</dt><dd>10 SOL</dd></div>
+              <div><dt>Exempt wallets</dt><dd class="muted">Not a setting</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="pane" role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
+          <figure class="art plate plate--obj art--minilevel" aria-hidden="true">
+            <div class="lvl lvl--mini">
+              <img class="art__img" src="assets/art/hero-level-empty.webp" width="2000" height="715" alt="" decoding="async">
+              <img class="bub" id="bubble2" src="assets/art/bubble.webp" width="260" height="106" alt="" decoding="async">
+            </div>
+          </figure>
+          <div class="mini mini--window">
+            <div class="mini__title"><span>Window open <span class="tag">Example</span></span><span class="mini__time" id="wTime">12:40</span></div>
+            <ul class="feed" id="feed"></ul>
+            <div class="feed__foot"><span>Token mint</span><strong>Not created yet</strong></div>
+          </div>
+        </div>
+
+        <div class="pane" role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
+          <figure class="art plate plate--obj" aria-hidden="true"><img class="art__img" src="assets/art/plumb.webp" width="1400" height="1400" alt="" decoding="async"></figure>
+          <div class="mini mini--tx">
+            <div class="mini__title"><span>Close, one transaction <span class="tag">Example</span></span></div>
+            <ol class="tx">
+              <li><span>1</span>Create the pool</li>
+              <li><span>2</span>Buy with every commit at once</li>
+              <li><span>3</span>Write the price and the claims</li>
+            </ol>
+            <div class="tx__foot"><span>Buys in front of it</span><strong>None possible</strong></div>
+          </div>
+        </div>
+
+        <div class="pane" role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
+          <figure class="art plate plate--obj" aria-hidden="true"><img class="art__img" src="assets/art/scale-v2.webp" width="895" height="895" alt="" decoding="async" data-art="scale-v2" data-fallback="assets/art/scale.webp"></figure>
+          <div class="mini mini--split">
+            <div class="mini__title"><span>Same SOL, same tokens <span class="tag">Example</span></span></div>
+            <div class="split">
+              <div><span>1 wallet</span><strong>1 × 5.00 SOL</strong><span>Tokens</span><em id="split1">0</em></div>
+              <div><span>50 wallets</span><strong>50 × 0.10 SOL</strong><span>Tokens</span><em id="split50">0</em></div>
+            </div>
+            <div class="tx__foot"><span>Edge from splitting</span><strong>0 tokens</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RULES (lanes merged) -->
+<section class="sec rules" id="rules" aria-labelledby="rules-title">
+  <div class="wrap">
+    <div class="rules__head">
+      <div>
+        <h2 id="rules-title" class="h2">The rules, in numbers</h2>
+        <p class="body">Two lanes run on the same five numbers. Flagship is for coins with a live product.</p>
+      </div>
+      <div class="seg" role="tablist" aria-label="Lane" id="rulesLane">
+        <button role="tab" aria-selected="true" data-lane="openings" type="button">Openings</button>
+        <button role="tab" aria-selected="false" data-lane="flagship" type="button">Flagship</button>
+      </div>
+    </div>
+    <ol class="strip" id="strip">
+      <li><span class="strip__k">Window</span><span class="strip__v" data-openings="10&lt;small class=to&gt;to&lt;/small&gt;20&lt;small&gt;min&lt;/small&gt;" data-flagship="60&lt;small&gt;min&lt;/small&gt;">10<small class="to">to</small>20<small>min</small></span><span class="strip__d" data-openings="Any dev, scheduled" data-flagship="Live product required">Any dev, scheduled</span></li>
+      <li><span class="strip__k">Opening cap</span><span class="strip__v">25<small>%</small></span><span class="strip__d">of supply, at most. The rest trades on the curve after.</span></li>
+      <li><span class="strip__k">Dev vest</span><span class="strip__v" data-openings="30&lt;small&gt;days&lt;/small&gt;" data-flagship="90&lt;small&gt;days&lt;/small&gt;">30<small>days</small></span><span class="strip__d">Linear, in an account the dev cannot shorten.</span></li>
+      <li><span class="strip__k">Below minimum</span><span class="strip__v">100<small>%</small></span><span class="strip__d">of every commit refunded. No token is made.</span></li>
+      <li class="strip__fee"><span class="strip__k">Fees <span class="tag tag--line">Proposed</span></span><span class="strip__v">1.25<small>%</small></span><span class="strip__d">Same total as pump.fun.</span></li>
+    </ol>
+    <div class="fees" aria-label="Proposed fee split">
+      <dl class="fees__bar">
+        <div style="--w:20"><dt>Meteora</dt><dd>0.25%</dd></div>
+        <div style="--w:40" class="is-creator"><dt>Creator</dt><dd>0.50%</dd></div>
+        <div style="--w:40"><dt>Platform</dt><dd>0.50%</dd></div>
+      </dl>
+      <p class="fees__key">Creator share is 0.50% here vs 0.30% on pump.fun’s curve.</p>
+      <p class="fees__note">A proposal, not final. Commits are free; the one opening buy pays the normal fee.</p>
+    </div>
+    <div class="ops">
+      <div class="ops__copy">
+        <h3>Operators</h3>
+        <p>Every dev wallet gets a public page of each coin it opened. Serial deployers get no edge, and they are disclosed.</p>
+      </div>
+      <dl class="ops__stats">
+        <div><dt>Coins opened</dt><dd>0</dd></div>
+        <div><dt>Price edge</dt><dd>None</dd></div>
+        <div><dt>Exempt wallets</dt><dd>0</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF -->
+<section class="sec proof" id="proof" aria-labelledby="proof-title">
+  <div class="proofband">
+    <div class="wrap proof__grid">
+      <div class="proof__copy">
+        <h2 id="proof-title" class="h2">Every opening ends in a receipt.</h2>
+        <p class="body">Five rows anyone can check on chain.</p>
+        <figure class="art art--vial" aria-hidden="true"><img class="art__img" src="assets/art/vial-bleed.webp" width="1600" height="1094" alt="" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="receipt" aria-labelledby="receipt-title">
+        <div class="receipt__head">
+          <strong id="receipt-title">Opening receipt</strong>
+          <span class="tag">Model, from the opening above</span>
+        </div>
+        <div class="rtable" role="table" aria-labelledby="receipt-title">
+          <div class="rtable__head" role="row"><span role="columnheader">Step</span><span role="columnheader">Account</span><span role="columnheader">Value</span><span role="columnheader">Signature <em class="colnote">after launch</em></span></div>
+          <div class="rtable__row" role="row"><span role="cell" class="rk">Commit escrow</span><span role="cell" class="ra">Commit vault</span><span role="cell" class="rv" id="pEscrow">40.00 SOL committed</span><span role="cell" class="rs"><i class="skel" aria-label="Signature after launch"></i></span></div>
+          <div class="rtable__row" role="row"><span role="cell" class="rk">First buy</span><span role="cell" class="ra">Pool</span><span role="cell" class="rv" id="pBuy">1 transaction, 40.00 SOL</span><span role="cell" class="rs"><i class="skel" aria-label="Signature after launch"></i></span></div>
+          <div class="rtable__row" role="row"><span role="cell" class="rk">Pro-rata claim</span><span role="cell" class="ra">Claim record</span><span role="cell" class="rv" id="pClaim">commit ÷ 40.00 × 124.8M</span><span role="cell" class="rs"><i class="skel" aria-label="Signature after launch"></i></span></div>
+          <div class="rtable__row" role="row"><span role="cell" class="rk">Dev vest</span><span role="cell" class="ra">Vest account</span><span role="cell" class="rv" id="pVest">30 days, linear</span><span role="cell" class="rs"><i class="skel" aria-label="Signature after launch"></i></span></div>
+          <div class="rtable__row" role="row"><span role="cell" class="rk">Refund path</span><span role="cell" class="ra">Commit vault</span><span role="cell" class="rv" id="pRefund">Not triggered</span><span role="cell" class="rs"><i class="skel" aria-label="Signature after launch"></i></span></div>
+        </div>
+        <div class="recalc">
+          <label for="recalcIn">Check a wallet</label>
+          <div class="recalc__row">
+            <input id="recalcIn" inputmode="decimal" value="2.5" aria-describedby="recalcOut">
+            <span class="unit">SOL</span>
+            <output id="recalcOut">2.5 ÷ 40.00 × 124.8M = 7.80M tokens</output>
+          </div>
+        </div>
+        <p class="receipt__foot"><span>No program is deployed yet. Signatures appear after launch.</span><a class="verify" aria-disabled="true" role="link" tabindex="-1" title="Live after launch">Verify on Solscan</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIMITS + END CARD -->
+<section class="sec endsec" id="limits" aria-labelledby="limits-title">
+  <div class="wrap">
+    <div class="limits">
+      <h2 id="limits-title" class="limits__title">What it enforces, and what it can’t</h2>
+      <div class="limits__col">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-yes"/></svg> The program enforces</h3>
+        <ul>
+          <li>One price per SOL for every commit, the dev’s included.</li>
+          <li>No wallet can be exempted. The instruction doesn’t exist.</li>
+          <li>The dev’s vest cannot be shortened.</li>
+        </ul>
+      </div>
+      <div class="limits__col limits__col--no">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-no"/></svg> It can’t promise</h3>
+        <ul>
+          <li><strong>Not rug-proof.</strong> A coin can still go to zero after it opens.</li>
+          <li><strong>Fair per SOL, not per person.</strong> A whale still gets a big slice.</li>
+          <li><strong>Audit before mainnet.</strong> The commit program holds SOL. It ships after an audit.</li>
+          <li><strong>pump.fun can copy it.</strong> They say Block 0 may extend to later blocks.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="endcard">
+      <div class="endcard__copy">
+        <h2 id="end-title" class="h2 h2--inv">Your first holders pay what you pay.</h2>
+        <p>Schedule an opening after the audit. Until then, run the model above.</p>
+        <div class="endcard__cta">
+          <a class="btn btn--accent js-run" href="#model">Run the model <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <button class="btn btn--inv js-soon" data-soon="schedule" type="button"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> Schedule an opening <small class="btn__note">after audit</small></button>
+        </div>
+        <p class="soonnote" id="soonNote" role="status" aria-live="polite"></p>
+      </div>
+      <figure class="art art--end" aria-hidden="true">
+        <div class="lvl lvl--end" style="--tilt: .678deg">
+          <i class="lvl__shadow"></i>
+          <img class="art__img" src="assets/art/hero-level-empty.webp" width="2000" height="715" alt="" loading="lazy" decoding="async">
+          <img class="bub" id="bubbleEnd" src="assets/art/bubble.webp" width="260" height="106" alt="" decoding="async" style="--b: -72; --sq: .92">
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div class="foot__brand">
+      <a class="brand" href="#top"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg><span>EVEN</span></a>
+      <p>One opening price for everyone. Concept stage: no program deployed, no openings, no token.</p>
+    </div>
+    <nav class="foot__col" aria-label="Footer">
+      <p class="foot__h">Site</p>
+      <a href="#how">How it works</a><a href="#rules">Rules</a><a href="#proof">Proof</a><a href="#limits">Limits</a>
+    </nav>
+    <div class="foot__col">
+      <p class="foot__h">Sources</p>
+      <a href="https://cryptobriefing.com/pump-fun-bundlers-shift-block-1-fee/" target="_blank" rel="noopener">Block 0 results</a>
+      <a href="https://cryptonews.com/news/robinhood-chain-under-fire-analyst-exposes-18m-extraction/" target="_blank" rel="noopener">Pons exemption list</a>
+      <a href="https://pump.fun/docs/fees" target="_blank" rel="noopener">pump.fun fees</a>
+      <a href="https://docs.meteora.ag/core-products/dbc/fees/overview" target="_blank" rel="noopener">Meteora DBC fees</a>
+    </div>
+    <p class="foot__fine">© 2026 EVEN. Fees shown are a proposal. Nothing on this site is financial advice.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>
+  <div><strong>Opens at launch</strong><span id="toastMsg">Scheduling opens when the program is audited and live. Nothing to sign up for yet.</span></div>
+  <button class="iconbtn iconbtn--ghost" id="toastClose" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
