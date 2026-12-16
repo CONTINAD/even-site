@@ -2,6 +2,7 @@
 import { createWorld, makeBlock, makeBlob, tagOnFront, topWord, textTexture, printPlane, rng, layoutRows, COL } from './world.js';
 import { heroCommits, rowLayout, heightOf, HP, D, ROW_TURN, ROW_LIGHT } from './hero.js';
 import { RoundedBoxGeometry, Mesh, Group } from '../vendor/three.module.js';
+import { buildPress } from './press.js';
 
 const q = new URLSearchParams(location.search);
 const scene = q.get('scene') || 'uneven';
@@ -10,8 +11,8 @@ const canvas = document.getElementById('c');
 canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
 
 await Promise.all([document.fonts.load('500 56px "Geist Mono"'), document.fonts.load('600 220px "Geist"'), document.fonts.load('600 66px "Geist"')]);
-const rowScene = ['uneven', 'even', 'hero-still', 'share'].includes(scene);
-const world = createWorld(canvas, { background: COL.field, dpr: 1, preserve: true, light: q.get('light') ? JSON.parse(q.get('light')) : rowScene ? ROW_LIGHT : undefined });
+const rowScene = ['uneven', 'even', 'hero-still', 'share', 'press'].includes(scene);
+const world = createWorld(canvas, { background: scene === 'press' ? '#0f6a3d' : COL.field, dpr: 1, preserve: true, light: q.get('light') ? JSON.parse(q.get('light')) : rowScene ? ROW_LIGHT : undefined });
 world.resize(W, H);
 const S = world.scene;
 
@@ -61,8 +62,13 @@ function blocksScene(even) {
 }
 
 if (scene === 'uneven' || scene === 'even') {
-  world.frame({ unitsH: 8.4, fx: 0.52, fy: 0.84 });
+  // the wipe rests at 50%: the uneven row lives in the left half, the slab in the right, so nothing is cut at the line
+  world.frame({ unitsH: 13.2, fx: scene === 'even' ? 0.735 : 0.265, fy: 0.8 });
   blocksScene(scene === 'even');
+}
+if (scene === 'press') {
+  world.frame({ unitsH: 7, fx: 0.5, fy: 0.84 });
+  buildPress(world);
 }
 if (scene === 'hero-still' || scene === 'share') {
   if (scene === 'share') world.frame({ unitsH: 10.4, fx: 0.7, fy: 0.66 });

@@ -154,15 +154,28 @@ document.addEventListener('keydown', (e) => {
 const pressOut = $('[data-press-out]');
 function pressIdle() { return `Your ${fmt.sol(state.mine, 1)} SOL drops into the model opening and fills at the same price as all 23 wallets. Nothing is sent.`; }
 holdKey($('[data-commit-xl]'), {
-  onHold: () => { pressOut.textContent = 'Keep holding…'; },
+  onHold: () => { pressOut.textContent = 'Keep holding…'; pressReset(); },
   onShort: () => { pressOut.textContent = 'A little longer, until the key fills.'; },
   onIdle: () => { pressOut.textContent = pressIdle(); },
   onDone: () => {
     const r = run();
-    pressOut.innerHTML = `<b>In.</b> ${fmt.sol(state.mine, 1)} SOL buys ${fmt.tok(r.myTokens)} tokens at ${fmt.perM(r.price)} SOL per 1M. The dev and 7XK…3F pay the same. Nothing was sent.`;
+    pressOut.innerHTML = `<b>In.</b> ${fmt.sol(state.mine, 1)} SOL buys ${fmt.tok(r.myTokens)} tokens. The dev and 7XK…3F pay the same price. Nothing was sent.`;
     if (heroApi) heroApi.commit(state.mine);
+    // payoff: your block drops into the slot, the price rolls, the stamp lands
+    const land = () => {
+      pressOdo.set(priceStr());
+      setTimeout(() => pressStamp.classList.add('in'), reduced ? 0 : 520);
+    };
+    if (pressApi) pressApi.drop(land); else land();
   },
 });
+const pressOdo = odometer($('[data-press-odo]'), { stagger: 45, dur: 700 });
+const pressStamp = $('[data-press-stamp]');
+let pressApi = null;
+function pressReset() {
+  pressStamp.classList.remove('in');
+  if (pressApi) pressApi.reset();
+}
 
 // ---------- hero scene (three.js loaded on demand) ----------
 let heroApi = null;
@@ -199,29 +212,52 @@ loopBtn.addEventListener('click', () => {
 // ---------- compare wipe ----------
 const cmp = $('[data-cmp]');
 const cmpRange = $('[data-cmp-range]');
-cmpRange.addEventListener('input', () => cmp.style.setProperty('--pos', cmpRange.value + '%'));
+cmpRange.addEventListener('input', () => { cmpWiped = true; cmp.style.setProperty('--pos', cmpRange.value + '%'); });
+// on scroll-in the wipe sweeps across once, from all "other launches" to the rest point at 50%,
+// where the uneven row and the ONE PRICE slab each sit whole in their own half
+let cmpWiped = reduced;
+if (!reduced) {
+  cmp.style.setProperty('--pos', '100%');
+  new IntersectionObserver(([e], ob) => {
+    if (!e.isIntersecting) return;
+    ob.disconnect();
+    if (cmpWiped) return;
+    const t0 = performance.now(), D = 1100;
+    const step = (now) => {
+      if (cmpWiped) return;
+      const k = Math.min(1, (now - t0) / D);
+      const v = 100 - 50 * (1 - Math.pow(1 - k, 3));
+      cmp.style.setProperty('--pos', v.toFixed(2) + '%');
+      if (k < 1) requestAnimationFrame(step); else { cmpWiped = true; cmpRange.value = 50; }
+    };
+    setTimeout(() => requestAnimationFrame(step), 200);
+  }, { threshold: 0.55 }).observe(cmp);
+}
 
-// ---------- kinetic beat: one phrase at a time, alone on screen, then SAME stamps in ----------
+// ---------- kinetic beat: one scene. The phrase builds word by word, then collapses into SAME ----------
 const beat = $('[data-beat]');
-const lines = $$('.ln', beat);
+const bWords = $$('.beat-words .w', beat);
+const bBuild = $('[data-words]');
 const stack = $('[data-stack]');
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 function beatScroll() {
   if (reduced) return;
   const r = beat.getBoundingClientRect();
   const span = r.height - innerHeight;
-  const p = Math.min(1, Math.max(0, -r.top / span));
-  // each phrase owns a slice: it lands fast (first 15%), holds, then cuts
-  const n = lines.length, end = 0.62;
-  lines.forEach((ln, i) => {
-    const a = (i / n) * end, b = ((i + 1) / n) * end;
-    const k = (p - a) / (b - a);
-    const on = i === 0 ? k < 1 : k >= 0 && k < 1;
-    const inP = i === 0 ? 1 : Math.min(1, Math.max(0, k / 0.15));
-    const e = 1 - Math.pow(1 - inP, 3);
-    ln.style.opacity = on ? '1' : '0';
-    ln.style.transform = on ? `translateY(${((1 - e) * 0.1).toFixed(3)}em) scale(${(1.05 - 0.05 * e).toFixed(3)})` : 'none';
+  const p = clamp01(-r.top / span);
+  // build: six words land one after another and stay (fomo builds the phrase, it never replaces it)
+  bWords.forEach((w, i) => {
+    const a = 0.02 + i * 0.07;
+    const k = clamp01((p - a) / 0.05);
+    const e = 1 - Math.pow(1 - k, 3);
+    // collapse: the words after "Same" leave, the three "Same"s hold
+    const out = w.classList.contains('s') ? 0 : clamp01((p - 0.5) / 0.1);
+    w.style.opacity = (e * (1 - out)).toFixed(3);
+    w.style.transform = `translate(${(out * 0.3).toFixed(3)}em, ${((1 - e) * 0.18).toFixed(3)}em)`;
   });
-  const s = Math.min(1, Math.max(0, (p - 0.66) / 0.22));
+  // hand-off: the held "Same"s give way to the stamped stack
+  const s = clamp01((p - 0.6) / 0.16);
+  bBuild.style.opacity = (1 - clamp01((p - 0.6) / 0.08)).toFixed(3);
   stack.style.setProperty('--s', s.toFixed(3));
 }
 let beatRaf = 0;
@@ -305,7 +341,7 @@ const HEAT = (() => {
   sols.forEach((s, i) => { const c = cells[4 - bucket(s)][mins[i] - 1]; c.n++; c.sol += s; });
   return cells;
 })();
-const BUCKET = ['5+ SOL', '2 to 4 SOL', '1 to 2 SOL', '0.6 to 1 SOL', 'under 0.6 SOL'];
+const BUCKET = ['4+ SOL', '2 to 4 SOL', '1 to 2 SOL', '0.6 to 1 SOL', 'under 0.6 SOL'];
 HEAT.forEach((row, r) => row.forEach((c, m) => {
   const i = document.createElement('i');
   i.dataset.l = c.n ? Math.min(4, 1 + Math.round(c.sol)) : 0;
@@ -325,7 +361,9 @@ function moveTip(cell) {
   let x = cr.left - pr.left + cr.width / 2 - tw / 2;
   x = Math.max(0, Math.min(pr.width - tw, x));
   tip.style.setProperty('--tx', x + 'px');
-  tip.style.setProperty('--ty', (cr.top - pr.top - tip.offsetHeight - 10) + 'px');
+  // the top three rows flip the tip below the cell, so it never covers the totals above the grid
+  const below = +cell.dataset.r < 3;
+  tip.style.setProperty('--ty', (below ? cr.bottom - pr.top + 10 : cr.top - pr.top - tip.offsetHeight - 10) + 'px');
 }
 // 2. close
 function runClose() {
@@ -401,6 +439,9 @@ function renderBundle() {
   $('[data-bw-label]').textContent = n === 1 ? '1 wallet' : `${n} wallets`;
   $('[data-bn-label]').textContent = n === 1 ? 'Spread over 1 wallet, total' : `Spread over ${n} wallets, total`;
   $('[data-beach]').textContent = n === 1 ? 'One wallet holds all of it.' : `Each of the ${n} wallets holds ${fmt.tok(many.splitTotal / n)}.`;
+  $('[data-bundle-n]').textContent = n;
+  $('[data-bundle-n]').nextSibling.textContent = n === 1 ? ' wallet, 5.00 SOL' : ' wallets, same 5.00 SOL';
+  if (bundleApi && n !== bundleN) { bundleN = n; bundleApi.set(n); }
   b1.set(fmt.tok(one.myTokens));
   bn.set(fmt.tok(many.splitTotal));
   const edge = Math.round(many.splitTotal - one.myTokens);
@@ -408,6 +449,31 @@ function renderBundle() {
 }
 $('[data-bsol]').textContent = `${fmt.sol(B_SOL)} SOL`;
 bw.addEventListener('input', renderBundle);
+let bundleApi = null, bundleN = 0;
+
+// ---------- the end "=": two bars snap together on scroll-in ----------
+const eq = $('[data-eq]');
+new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { eq.classList.add('in'); ob.disconnect(); } }, { threshold: 0.5 }).observe(eq);
+
+// ---------- the other three.js scenes: loaded when they come near ----------
+function nearby(el, fn) {
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { ob.disconnect(); fn(); } }, { rootMargin: '400px 0px' }).observe(el);
+}
+nearby($('[data-press-stage]'), async () => {
+  try {
+    const { startPress } = await import('./press.js');
+    pressApi = await startPress({ canvas: $('[data-press-gl]'), stage: $('[data-press-stage]'), reduced });
+    $('[data-press-stage]').classList.add('gl-on');
+  } catch (err) { /* the still stays */ }
+});
+nearby($('[data-bundle-art]'), async () => {
+  try {
+    const { startBundle } = await import('./bundle.js');
+    bundleApi = await startBundle({ canvas: $('[data-bundle-gl]'), stage: $('[data-bundle-art]'), reduced });
+    bundleN = +bw.value; bundleApi.set(bundleN);
+    $('[data-bundle-art]').classList.add('gl-on');
+  } catch (err) { /* the baked plate stays */ }
+});
 
 // ---------- receipt ----------
 const rcBody = $('[data-rc-body]');

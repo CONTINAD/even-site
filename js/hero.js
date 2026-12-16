@@ -3,7 +3,7 @@
 import {
   createWorld, makeBlock, setHeight, makeBlob, tagOnFront, topWord, plateMesh,
 } from './world.js';
-import { RoundedBoxGeometry, Mesh, Group, Vector3 } from '../vendor/three.module.js';
+import { RoundedBoxGeometry, Mesh, Group, Vector3, Box3 } from '../vendor/three.module.js';
 
 const ease = (t) => 1 - Math.pow(1 - t, 3.2);            // close to cubic-bezier(.22,1,.36,1)
 const easeIn = (t) => t * t * t;
@@ -39,6 +39,7 @@ export function heroCommits(mine = 1) {
 }
 // height reads as SOL: the sniper towers, the crowd stays low
 export const heightOf = (sol) => 0.36 + 0.5 * Math.pow(sol, 0.85);
+const TOP_CAP = heightOf(7) + 0.1;   // the drop ceiling, in world units
 const widthOf = (c) => (c.sol >= 6 ? 1.05 : c.tag ? 0.72 : 0.2 + 0.11 * Math.sqrt(c.sol));
 // The row is turned so it runs nearly across the screen under the iso camera: a skyline
 // you read left to right, its long front face square to the viewer. The light turns with it.
@@ -116,7 +117,7 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     const w = stage.clientWidth, h = stage.clientHeight;
     world.resize(w, h);
     const phone = w < 760;
-    if (phone) world.frame({ unitsH: 8.8, fx: 0.5, fy: 0.68, cx: 0, cz: 0 });
+    if (phone) world.frame({ unitsH: 8.8 * Math.max(1, 390 / w), fx: 0.5, fy: 0.68, cx: 0, cz: 0 });
     else if (w < 1180) world.frame({ unitsH: 13, fx: 0.33, fy: 0.84, cx: 0, cz: 0 });
     else world.frame({ unitsH: h < 780 ? 12 : 11, fx: 0.355, fy: 0.78, cx: 0, cz: 0 });
     anchors = {
@@ -172,9 +173,9 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     for (const b of blocks) {
       const ta = T.dropStart + b.order * T.dropGap;
       const fp = seg(t, ta, ta + T.fall);
-      const vis = t >= ta && !fused && t < T.end;
+      const vis = t >= ta && !fused && t < T.lift;
       b.g.visible = vis;
-      b.blob.visible = t >= ta && !fused && t < T.end;
+      b.blob.visible = t >= ta && !fused && t < T.lift;
       if (!vis && !(fused)) { b.blob.visible = false; continue; }
       if (fp >= 1) landed++;
       // height: random, squeezed by the plate, then settled to the one height
@@ -186,12 +187,13 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
       }
       setHeight(b.g, Math.max(0.12, h));
       // fall from above with gravity, squash on landing
-      const y = fp < 1 ? (1 - easeIn(fp)) * 2.2 : 0;     // short drop: blocks never cross the headline
+      const grow = 0.6 + 0.4 * ease(Math.min(1, fp * 2.5));
+      // short drop, capped: no falling block ever rises above the tallest resting column
+      const y = fp < 1 ? Math.min((1 - easeIn(fp)) * 2.2, Math.max(0, TOP_CAP - b.h0 * grow)) : 0;
       b.g.userData.mesh.castShadow = y < 0.9;   // no detached shadows while a block is high in the air
       // arrive fast, settle long: a damped squash over half a second
       const sq = seg(t, ta + T.fall, ta + T.fall + 0.55);
       const s = fp >= 1 && sq < 1 ? Math.sin(sq * Math.PI * 2.2) * Math.pow(1 - sq, 2.2) : 0;
-      const grow = 0.6 + 0.4 * ease(Math.min(1, fp * 2.5));
       // squash stays inside the column's own gap: never touches a neighbour
       b.g.scale.set(1 + 0.025 * s, (1 - 0.12 * s) * grow, 1 + 0.025 * s);
       // close the gaps: widen the mesh only, so the printed tag keeps its shape
@@ -215,13 +217,17 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     // fused slab and the printed word
     slab.visible = fused; slabBlob.visible = fused;
     word.mesh.visible = fused && t >= T.printA;
-    const ly = liftP * 9;
-    slab.position.y = HP / 2 + ly;
-    word.mesh.position.y = HP + 0.004 + ly;
+    // exit: the slab sinks flat into the field (never rises through the copy), then the next opening drops in
+    const k = Math.max(0.001, 1 - liftP);
+    slab.scale.y = k;
+    slab.position.y = (HP / 2) * k;
+    word.mesh.position.y = HP * k + 0.004;
+    word.mesh.visible = word.mesh.visible && liftP < 0.5;
     slabBlob.material.opacity = 0.6 * (1 - liftP);
+    const ly = 0;
     if (fused) for (const b of blocks) {
       // tags ride on the slab front: keep the front-row groups visible, hide their meshes
-      if (b.c.tag) { b.g.visible = true; b.g.userData.mesh.visible = false; b.g.position.y = ly; }
+      if (b.c.tag) { b.g.visible = liftP < 0.3; b.g.userData.mesh.visible = false; b.g.position.y = ly; }
     }
     if (!fused) for (const b of blocks) b.g.userData.mesh.visible = true;
     if (word.mesh.visible) {
@@ -287,5 +293,15 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     },
     rerender() { pose(t); world.render(); },
     seek(s) { t = s; pose(t); world.render(); },
+    // QA: highest on-screen point of any visible block, in canvas pixels
+    probeTop() {
+      let top = Infinity; const bx = new Box3();
+      for (const b of blocks) {
+        if (!b.g.visible) continue;
+        bx.setFromObject(b.g.userData.mesh);
+        for (const x of [bx.min.x, bx.max.x]) for (const z of [bx.min.z, bx.max.z]) top = Math.min(top, world.project(x, bx.max.y, z).y);
+      }
+      return top;
+    },
   };
 }
