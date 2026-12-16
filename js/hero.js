@@ -117,9 +117,10 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
     const w = stage.clientWidth, h = stage.clientHeight;
     world.resize(w, h);
     const phone = w < 760;
-    if (phone) world.frame({ unitsH: 8.8 * Math.max(1, 390 / w), fx: 0.5, fy: 0.68, cx: 0, cz: 0 });
+    // narrow phones: the scene box shrinks with the width (css), so keep the same pixels per unit and no empty band opens above the row
+    if (phone) world.frame({ unitsH: 8.8 * Math.max(1, 390 / w) * (h / 284), fx: 0.5, fy: 0.68, cx: 0, cz: 0 });
     else if (w < 1180) world.frame({ unitsH: 13, fx: 0.33, fy: 0.84, cx: 0, cz: 0 });
-    else world.frame({ unitsH: h < 780 ? 12 : 11, fx: 0.355, fy: 0.78, cx: 0, cz: 0 });
+    else world.frame({ unitsH: h < 780 ? 12 : 11, fx: w >= 1360 ? 0.41 : 0.355, fy: 0.78, cx: 0, cz: 0 });
     anchors = {
       odo: P(-0.4, HP + 1.7, 0),
       tagWin: P(-L / 2, 3.9, -D / 2),
@@ -203,7 +204,8 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
       b.blob.material.opacity = b.blob.userData.base * (0.25 + 0.75 * (fp < 1 ? easeIn(fp) : 1));
     }
     // plate
-    plate.visible = t >= T.pressA && t < T.settleB + 0.6;
+    // no visible plate: the blocks press themselves to one height (a translucent sheet read cheap)
+    plate.visible = false;
     if (plate.visible) {
       const up = ease(seg(t, T.settleB - 0.05, T.settleB + 0.55));
       plate.position.set(0, plateY + 0.035 + up * 3, 0);

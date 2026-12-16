@@ -2,7 +2,7 @@
 import { createWorld, makeBlock, makeBlob, tagOnFront, topWord, textTexture, printPlane, rng, layoutRows, COL } from './world.js';
 import { heroCommits, rowLayout, heightOf, HP, D, ROW_TURN, ROW_LIGHT } from './hero.js';
 import { RoundedBoxGeometry, Mesh, Group } from '../vendor/three.module.js';
-import { buildPress } from './press.js';
+import { buildPress, framePress } from './press.js';
 
 const q = new URLSearchParams(location.search);
 const scene = q.get('scene') || 'uneven';
@@ -12,7 +12,9 @@ canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
 
 await Promise.all([document.fonts.load('500 56px "Geist Mono"'), document.fonts.load('600 220px "Geist"'), document.fonts.load('600 66px "Geist"')]);
 const rowScene = ['uneven', 'even', 'hero-still', 'share', 'press'].includes(scene);
-const world = createWorld(canvas, { background: scene === 'press' ? '#0f6a3d' : COL.field, dpr: 1, preserve: true, light: q.get('light') ? JSON.parse(q.get('light')) : rowScene ? ROW_LIGHT : undefined });
+const clear = scene.startsWith('mark-');
+if (clear) document.documentElement.style.background = document.body.style.background = 'transparent';
+const world = createWorld(canvas, { background: clear ? null : scene === 'press' ? '#0f6a3d' : COL.field, dpr: 1, preserve: true, light: q.get('light') ? JSON.parse(q.get('light')) : rowScene ? ROW_LIGHT : undefined });
 world.resize(W, H);
 const S = world.scene;
 
@@ -47,7 +49,9 @@ function blocksScene(even) {
     slab.position.set(0, HP / 2, 0);
     const b = makeBlob(L, D, 0.6);
     const w = topWord('ONE PRICE', L * 0.84, D * 0.7);
-    w.mesh.position.set(-L / 2 + 0.36 + w.w / 2, HP + 0.004, -0.02);
+    // compare plate: the word sits at the slab's right end, so the wipe resting at 50% never cuts a letter
+    const wx = scene === 'even' ? L / 2 - 0.36 - w.w / 2 : -L / 2 + 0.36 + w.w / 2;
+    w.mesh.position.set(wx, HP + 0.004, -0.02);
     S.add(slab, b, w.mesh);
     list.forEach((c, i) => {
       if (!c.tag) return;
@@ -62,13 +66,12 @@ function blocksScene(even) {
 }
 
 if (scene === 'uneven' || scene === 'even') {
-  // the wipe rests at 50%: the uneven row lives in the left half, the slab in the right, so nothing is cut at the line
-  world.frame({ unitsH: 13.2, fx: scene === 'even' ? 0.735 : 0.265, fy: 0.8 });
+  // both plates share one camera and one composition, so the wipe swaps uneven for even in place
+  world.frame({ unitsH: 8.6, fx: 0.5, fy: 0.74 });
   blocksScene(scene === 'even');
 }
 if (scene === 'press') {
-  world.frame({ unitsH: 7, fx: 0.5, fy: 0.84 });
-  buildPress(world);
+  framePress(world, buildPress(world), W, H, W / 940);
 }
 if (scene === 'hero-still' || scene === 'share') {
   if (scene === 'share') world.frame({ unitsH: 10.4, fx: 0.7, fy: 0.66 });
@@ -108,10 +111,12 @@ if (scene === 'vest') {
   tagOnFront(tag, ['DEV', '30 DAYS'], 0.42);
   S.add(tag);
 }
-if (scene === 'mark') {
+// mark-a / mark-b: one bar each on a clear ground (shadow kept), same camera, so the end "=" snaps them in CSS
+if (scene === 'mark' || clear) {
   world.frame({ unitsH: 7.2, fx: 0.5, fy: 0.55 });
   const BL = 5.2, BW = 1.25, BH = 0.7, G = 0.95;
-  [-(BW + G) / 2, (BW + G) / 2].forEach((z) => {
+  const zs = [-(BW + G) / 2, (BW + G) / 2];
+  (scene === 'mark-a' ? [zs[0]] : scene === 'mark-b' ? [zs[1]] : zs).forEach((z) => {
     const g = makeBlock(world, BL, BW, BH, { radius: 0.1 });
     g.position.set(0, 0, z);
     const b = makeBlob(BL, BW); b.position.set(0, 0.003, z);

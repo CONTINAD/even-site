@@ -86,7 +86,18 @@ export function createWorld(canvas, opts = {}) {
     return { x: (_v.x + 1) / 2 * view.w, y: (1 - _v.y) / 2 * view.h };
   }
   function render() { renderer.render(scene, camera); }
-  return { renderer, scene, camera, mat, frame, resize, project, render, view, key, target, LT };
+  // Fit world points into a pixel rect {l, t, r, b}: scale and shift the ortho frame so all of them land inside.
+  function fitTo(points, rect) {
+    const U0 = 10;
+    frame({ unitsH: U0, fx: 0.5, fy: 0.5 });
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of points) { const q = project(p.x, p.y, p.z); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+    const s = Math.max((x1 - x0) / (rect.r - rect.l), (y1 - y0) / (rect.b - rect.t));
+    const U1 = U0 * s, k = 1 / s;
+    const ox = ((x0 + x1) / 2 - view.w / 2) * k, oy = ((y0 + y1) / 2 - view.h / 2) * k;
+    frame({ unitsH: U1, fx: ((rect.l + rect.r) / 2 - ox) / view.w, fy: ((rect.t + rect.b) / 2 - oy) / view.h });
+  }
+  return { renderer, scene, camera, mat, frame, fitTo, resize, project, render, view, key, target, LT };
 }
 
 // ---------- blocks ----------

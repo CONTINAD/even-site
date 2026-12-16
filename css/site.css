@@ -190,12 +190,15 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 .tag-win { color: var(--on-field); font-size: 13px; padding: var(--space-2) var(--space-3); height: 40px; }
 .tag-win b { font-weight: 500; font-variant-numeric: tabular-nums; min-width: 5ch; }
 .tag-win.is-closed { background: var(--on-field); color: var(--ink); border-color: var(--on-field); }
+/* 00:00: the chip lands like a stamp (designbookmark): oversized and tilted, then pressed flat */
+.ready:not(.reduced) .tag-win.is-closed { animation: win-stamp 340ms cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes win-stamp { 0% { transform: scale(1.35) rotate(-5deg); opacity: .2; } 60% { opacity: 1; } 100% { transform: scale(1) rotate(-2deg); } }
 /* the counter: a number you notice, then one chip per wallet */
 .counter { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: center; color: var(--on-field-2); white-space: nowrap; }
-.counter b { grid-row: 1 / 3; font-weight: 600; color: var(--on-field); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: end; font-size: 44px; line-height: 1; letter-spacing: -0.04em; }
-.counter-l { font-size: 13px; }
-.chips { display: grid; grid-template-columns: repeat(23, 11px); gap: 2px; }
-.chips i { display: block; width: 11px; height: 13px; color: var(--paper); transition: transform 300ms var(--ease), opacity 150ms ease-out; }
+.counter b { grid-row: 1 / 3; font-weight: 600; color: var(--on-field); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: end; font-size: 64px; line-height: 1; letter-spacing: -0.04em; }
+.counter-l { font-size: 15px; font-weight: 500; color: var(--on-field); }
+.chips { display: grid; grid-template-columns: repeat(23, 13px); gap: 2px; }
+.chips i { display: block; width: 13px; height: 15px; color: var(--paper); transition: transform 300ms var(--ease), opacity 150ms ease-out; }
 .chips svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .js .chips i:not(.on) { transform: translateY(6px); opacity: .18; }
 .chips i.on { transform: none; opacity: 1; }
@@ -362,7 +365,8 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 .beat-words { grid-area: 1 / 1; display: grid; justify-items: start; font-size: var(--t-kinetic); font-weight: 600; letter-spacing: -0.045em; line-height: 1.0; color: var(--on-field); }
 .beat-words .ln { display: block; white-space: nowrap; }
 .beat-words .w { display: inline-block; }
-.ready:not(.reduced) .beat-words .w { opacity: 0; }
+.ready:not(.reduced) .beat-words .w:nth-child(n) { opacity: 0; }
+.ready:not(.reduced) .beat-words .ln:first-child .w { opacity: 1; }
 .stack { grid-area: 1 / 1; width: min(1240px, 94vw); display: grid; opacity: var(--s, 0); pointer-events: none; }
 .srow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--space-5); }
 .srow > :first-child { justify-self: end; }
@@ -448,10 +452,35 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 .close-clock { font-size: 88px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
 .close-state { font-size: 15px; font-weight: 500; color: var(--field-ink); }
 .close-state.is-closed { color: var(--ink); }
+.panel .stamp-sm { display: inline-block; }
 .stamp-sm { position: relative; left: auto; top: auto; margin-block-start: var(--space-5); transform: rotate(-4deg); }
 .js .stamp-sm:not(.in) { transform: rotate(-4deg) scale(1.35); }
 .stamp-sm.in { transform: rotate(-4deg) scale(1); }
 
+.close-ui { padding-block: var(--space-5) var(--space-4); }
+.feed { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; border-block-start: 1px solid var(--line); }
+.feed li { display: grid; grid-template-columns: 48px 1fr auto; white-space: nowrap; gap: var(--space-4); align-items: baseline; padding: var(--space-3) var(--space-1); border-block-start: 1px solid var(--line); font-size: 14px; color: var(--ink-2); transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
+.feed li:first-child { border-block-start: 0; }
+.feed .num { font-variant-numeric: tabular-nums; }
+.feed li > .num:first-child { color: var(--ink-3); }
+.feed b { font-weight: 500; color: var(--ink); }
+.feed .is-late b { color: var(--ink-3); }
+.feed .is-late .feed-w { text-decoration: line-through; color: var(--ink-3); }
+.js .feed li:not(.in) { opacity: 0; transform: translateY(-6px); }
+.feed li.in { opacity: 1; transform: none; }
+
+.merge { position: relative; height: 112px; margin-block-end: var(--space-5); display: flex; flex-direction: column; justify-content: flex-end; }
+.merge-row { display: flex; align-items: flex-end; gap: var(--space-1); height: 84px; transition: gap 420ms var(--ease) 260ms; }
+.merge-row i { flex: 1 1 0; height: 100%; transform-origin: 50% 100%; transform: scaleY(var(--h)); background: var(--ink); border-radius: 3px; transition: transform 520ms var(--ease), border-radius 300ms var(--ease) 260ms, background-color 300ms var(--ease) 420ms; }
+.merge.is-one .merge-row { gap: 0; }
+.merge.is-one .merge-row i { transform: scaleY(.34); border-radius: 0; background: var(--field); }
+.merge.is-one .merge-row i:first-child { border-radius: 6px 0 0 6px; }
+.merge.is-one .merge-row i:last-child { border-radius: 0 6px 6px 0; }
+.merge-l { position: absolute; left: 0; top: 0; font-size: 13px; color: var(--ink-3); }
+.merge-l > span { transition: opacity 200ms var(--ease); }
+.merge-l [data-merge-b] { position: absolute; left: 0; top: 0; opacity: 0; color: var(--ink); font-weight: 600; white-space: nowrap; }
+.merge.is-one [data-merge-a] { opacity: 0; }
+.merge.is-one [data-merge-b] { opacity: 1; transition-delay: 500ms; }
 .tx { display: grid; border-radius: var(--r-3); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
 .tx-row { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-block-start: 1px solid var(--line); font-size: 15px; transition: opacity 250ms var(--ease), transform 250ms var(--ease); }
 .js .tx-row:not(.in) { opacity: 0; transform: translateY(4px); }
@@ -556,22 +585,29 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 .keycap-xl.is-down { transform: translateY(9px); box-shadow: 0 3px 0 var(--c-6), 0 12px 30px -20px var(--c-7); }
 .press-out { max-width: 52ch; font-size: 17px; line-height: 1.5; color: var(--on-field-2); text-wrap: pretty; min-height: 3em; }
 .press-out b { color: var(--on-field); font-weight: 600; }
-.press-stage { position: relative; width: min(100%, 940px); height: 360px; }
+.press-stage { position: relative; width: min(100%, 940px); height: 400px; }
 .press-gl, .press-still { position: absolute; inset: 0; width: 100%; height: 100%; }
 .press-still { object-fit: cover; }
 .press-stage.gl-on .press-still { opacity: 0; }
 .press-odo { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: grid; justify-items: center; gap: var(--space-1); color: var(--on-field); }
-.press-stamp { position: absolute; left: auto; top: auto; right: 6%; bottom: 10%; }
+.press-stamp { position: absolute; left: 7%; top: auto; right: auto; bottom: 9%; }
 .keycap-xl .keycap-fill { background: var(--ink); }
+/* reset fades the ink out instead of sliding it back, so no dark sliver trails along the edge */
+.keycap-xl .keycap-fill { transition: transform 200ms ease-out, opacity 180ms ease-out; }
+.js .keycap-xl:not(.is-holding):not(.is-done) .keycap-fill { opacity: 0; transform: scaleX(0); transition: opacity 180ms ease-out, transform 0ms linear 180ms; }
+.odo-ghost { opacity: .32; }
+.odo-vis .odo-gd { display: flex; align-items: center; justify-content: center; width: 1ch; height: 1em; }
+.odo-vis .odo-gd i { display: block; width: .78ch; height: .16em; background: currentColor; }
 
 /* end scene */
 .end { padding-block: var(--space-10); overflow: hidden; }
 .end-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; }
-.end-eq { width: 100%; max-width: 420px; height: auto; justify-self: center; color: var(--paper); fill: currentColor; overflow: visible; }
-.end-eq g { transition: transform 520ms var(--ease); }
-.js .end-eq:not(.in) .eq-a { transform: translate(5px, -6px); }
-.js .end-eq:not(.in) .eq-b { transform: translate(-5px, 6px); }
-.end-eq.in g { transform: none; }
+.end-eq { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1180 / 739; justify-self: center; }
+.end-eq img { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 520ms var(--ease); }
+/* the bars start pulled apart along the iso axis and snap together, the shadow travelling with each */
+.js .end-eq:not(.in) .eq-a { transform: translate(7%, -9%); }
+.js .end-eq:not(.in) .eq-b { transform: translate(-7%, 9%); }
+.end-eq.in img { transform: none; }
 .end-copy { display: grid; gap: var(--space-6); justify-items: start; }
 .end h2 { font-size: clamp(40px, 4.4vw, 64px); }
 .open-link { display: inline-flex; align-items: center; gap: var(--space-2); height: 52px; padding-inline: var(--space-5) var(--space-2); border-radius: var(--r-pill); background: var(--ink); color: var(--paper); font-size: 17px; }
@@ -624,10 +660,10 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
   .hero-copy { position: relative; inset: auto; width: auto; padding-inline: var(--space-4); }
   .hero h1 { font-size: 38px; }
   .hero-lede { font-size: 15px; margin-block-start: var(--space-5); }
-  .scene { position: relative; inset: auto; height: 284px; margin-block: var(--space-4) var(--space-3); }
+  .scene { position: relative; inset: auto; height: min(284px, 72.8vw); margin-block: var(--space-4) var(--space-3); }
   .hud { inset-inline-start: var(--space-4); inset-inline-end: var(--space-4); bottom: 0; gap: var(--space-3); }
   .hud .counter { margin-inline-start: auto; grid-template-columns: auto; justify-items: end; }
-  .counter b { grid-row: auto; font-size: 30px; }
+  .counter b { grid-row: auto; font-size: 36px; }
   .counter-l { font-size: 11px; }
   .counter .chips { display: none; }
   .loop-ctl [data-loop-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -639,9 +675,8 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
   .cmp-sec { padding-block: var(--space-8); }
   /* phone: no wipe. Each plate gets the full width, its own half of the render, its own line */
   .cmp { aspect-ratio: auto; overflow: visible; background: none; display: grid; gap: var(--space-3); }
-  .cmp-plate { position: relative; inset: auto; aspect-ratio: 1100 / 1240; border-radius: var(--r-4); overflow: hidden; background: var(--field); }
-  .cmp-a img { object-position: 0 50%; }
-  .cmp-b img { object-position: 100% 50%; }
+  .cmp-plate { position: relative; inset: auto; aspect-ratio: 4 / 3; border-radius: var(--r-4); overflow: hidden; background: var(--field); }
+  .cmp-plate img { object-position: 50% 100%; }
   .cmp-b { clip-path: none; }
   .cmp-type, .cmp-type-b { inset-inline: 6% auto; top: 6%; max-width: 88%; gap: var(--space-3); justify-items: start; text-align: start; }
   .cmp-type h2, .cmp-b-line { font-size: 26px; }
@@ -726,4 +761,4 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 /* no-module fallback (file://, very old browsers): the baked still sits under the copy, the live HUD hides */
 html:not(.gl-on) .scene { z-index: 0; }
 html:not(.ready) .hero-ov, html:not(.ready) .hud { display: none; }
-.reduced .end-eq g { transition: none; }
+.reduced .end-eq img { transition: none; }

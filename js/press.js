@@ -1,10 +1,10 @@
 // The "Hold it." payoff: the fused ONE PRICE slab with one slot open. Your block drops into it.
 import { createWorld, makeBlock, makeBlob, tagOnFront, topWord } from './world.js';
 import { HP, D, ROW_TURN, ROW_LIGHT, heroCommits, rowLayout } from './hero.js';
-import { Group } from '../vendor/three.module.js';
+import { Group, Vector3 } from '../vendor/three.module.js';
 
 const easeIn = (x) => x * x * x;
-const DROP = 2.0;
+const DROP = 1.3;
 
 // Builds the slab in two pieces around your slot. Shared with the studio bake.
 export function buildPress(world) {
@@ -31,7 +31,18 @@ export function buildPress(world) {
   you.position.set(slot.x, 0, 0);
   const yb = makeBlob(slot.w, D, 0.6); yb.position.set(slot.x, 0.003, 0);
   root.add(left, right, word.mesh, lb, rb, you, yb);
-  return { root, you, yb, L };
+  // the box the camera must always hold: the slab plus a margin for its shadow
+  root.updateMatrixWorld(true);
+  const pts = [];
+  for (const x of [-L / 2 - 0.15, L / 2 + 0.7]) for (const y of [0, HP]) for (const z of [-D / 2 - 0.2, D / 2 + 0.4]) pts.push(root.localToWorld(new Vector3(x, y, z)));
+  return { root, you, yb, L, pts };
+}
+
+// slab and shadow fit under the odometer with a margin on every side
+export function framePress(world, P, w, h, s = 1) {
+  const phone = w / s < 600;
+  const top = (phone ? 112 : 176) * s, m = (phone ? 16 : 28) * s;
+  world.fitTo(P.pts, { l: m, r: w - m, t: top, b: h - m });
 }
 
 export async function startPress({ canvas, stage, reduced }) {
@@ -40,8 +51,7 @@ export async function startPress({ canvas, stage, reduced }) {
   const frame = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     world.resize(w, h);
-    const phone = w < 600;
-    world.frame({ unitsH: phone ? 8.2 * Math.max(1, 390 / w) : 7, fx: 0.5, fy: phone ? 0.84 : 0.84, cx: 0, cz: 0 });
+    framePress(world, P, w, h);
     world.render();
   };
   // empty slot at rest

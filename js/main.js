@@ -170,10 +170,13 @@ holdKey($('[data-commit-xl]'), {
   },
 });
 const pressOdo = odometer($('[data-press-odo]'), { stagger: 45, dur: 700 });
+const PRESS_GHOST = '0.----';
+pressOdo.ghost(PRESS_GHOST, 'Price shows at close');
 const pressStamp = $('[data-press-stamp]');
 let pressApi = null;
 function pressReset() {
   pressStamp.classList.remove('in');
+  pressOdo.ghost(PRESS_GHOST, 'Price shows at close');
   if (pressApi) pressApi.reset();
 }
 
@@ -214,7 +217,7 @@ const cmp = $('[data-cmp]');
 const cmpRange = $('[data-cmp-range]');
 cmpRange.addEventListener('input', () => { cmpWiped = true; cmp.style.setProperty('--pos', cmpRange.value + '%'); });
 // on scroll-in the wipe sweeps across once, from all "other launches" to the rest point at 50%,
-// where the uneven row and the ONE PRICE slab each sit whole in their own half
+// with the line just left of ONE PRICE, so no letter is ever cut at rest
 let cmpWiped = reduced;
 if (!reduced) {
   cmp.style.setProperty('--pos', '100%');
@@ -226,9 +229,9 @@ if (!reduced) {
     const step = (now) => {
       if (cmpWiped) return;
       const k = Math.min(1, (now - t0) / D);
-      const v = 100 - 50 * (1 - Math.pow(1 - k, 3));
+      const v = 100 - 52 * (1 - Math.pow(1 - k, 3));
       cmp.style.setProperty('--pos', v.toFixed(2) + '%');
-      if (k < 1) requestAnimationFrame(step); else { cmpWiped = true; cmpRange.value = 50; }
+      if (k < 1) requestAnimationFrame(step); else { cmpWiped = true; cmpRange.value = 48; }
     };
     setTimeout(() => requestAnimationFrame(step), 200);
   }, { threshold: 0.55 }).observe(cmp);
@@ -247,7 +250,8 @@ function beatScroll() {
   const p = clamp01(-r.top / span);
   // build: six words land one after another and stay (fomo builds the phrase, it never replaces it)
   bWords.forEach((w, i) => {
-    const a = 0.02 + i * 0.07;
+    // "Same window." is already on screen as the section scrolls in: no empty field before the scene starts
+    const a = i < 2 ? -1 : 0.04 + (i - 2) * 0.09;
     const k = clamp01((p - a) / 0.05);
     const e = 1 - Math.pow(1 - k, 3);
     // collapse: the words after "Same" leave, the three "Same"s hold
@@ -371,23 +375,33 @@ function runClose() {
   stamp.classList.remove('in'); st.classList.remove('is-closed');
   let s = 3;
   clock.textContent = '00:03'; st.textContent = 'Open, closing';
+  // the last commits land with the clock, one more arrives at 00:00 and is refused
+  const feed = $$('li', $('[data-feed]'));
+  feed.forEach((li) => li.classList.remove('in'));
+  feed.forEach((li, i) => later(() => li.classList.add('in'), i < 3 ? 150 + i * 800 : 2500));
   const tick = () => {
     s--;
     clock.textContent = `00:0${Math.max(0, s)}`;
-    if (s <= 0) { st.textContent = 'Closed. No more commits.'; st.classList.add('is-closed'); later(() => stamp.classList.add('in'), 250); return; }
+    if (s <= 0) { st.textContent = 'Closed. No more commits.'; st.classList.add('is-closed'); later(() => stamp.classList.add('in'), 450); return; }
     later(tick, 800);
   };
   later(tick, 800);
 }
-// 3. one buy
+// 3. one buy (the same model row the hero drops: 7XK first and tallest, you near the end)
+const MERGE_SOL = [7, 0.5, 2.5, 0.3, 1.2, 4, 0.8, 0.4, 2, 1, 1.8, 0.6, 3, 0.9, 0.5, 2.4, 0.7, 1.5, 1, 1.1, 3.2, 1.6, 2];
 function runBuy() {
   const r = settle({ total: OTHERS + state.mine, mine: state.mine, minRaise: MIN_RAISE });
   $('[data-tx-sol]').textContent = fmt.sol(r.used);
   $('[data-tx-tok]').textContent = fmt.tok(r.tokens);
   $('[data-tx-px]').textContent = `${fmt.perM(r.price)} per 1M`;
+  // 23 commits, each its own height, close up into one bar: one buy
+  const mr = $('[data-merge-row]'), mg = $('[data-merge]');
+  if (!mr.childElementCount) mr.innerHTML = MERGE_SOL.map((v) => `<i style="--h:${(0.18 + 0.82 * Math.pow(v / 7, 0.85)).toFixed(3)}"></i>`).join('');
+  mg.classList.remove('is-one');
+  later(() => mg.classList.add('is-one'), 500);
   const rows = $$('.tx-row', panels[2]);
   rows.forEach((x) => x.classList.remove('in'));
-  rows.forEach((x, i) => later(() => x.classList.add('in'), 200 + i * 320));
+  rows.forEach((x, i) => later(() => x.classList.add('in'), 1000 + i * 240));
 }
 // 4. funnel: an oversubscribed model opening
 function runFunnel() {
