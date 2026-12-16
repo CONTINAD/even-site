@@ -309,6 +309,21 @@ export async function startHero({ canvas, stage, overlay, onClose, onReset, getP
       }
       return { x0, y0, x1, y1 };
     },
+    // QA: the exact silhouette bounds (every vertex projected), for tight gap checks
+    probeVerts() {
+      const v = new Vector3(); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      const meshes = blocks.filter((b) => b.g.visible).map((b) => b.g.userData.mesh);
+      if (slab && slab.visible) meshes.push(slab);
+      for (const m of meshes) {
+        m.updateMatrixWorld(true);
+        const pos = m.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          const q = world.project(v.x, v.y, v.z); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+        }
+      }
+      return { x0, y0, x1, y1 };
+    },
     // QA: highest on-screen point of any visible block, in canvas pixels
     probeTop() {
       let top = Infinity; const bx = new Box3();

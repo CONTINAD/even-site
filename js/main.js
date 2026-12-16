@@ -307,6 +307,26 @@ function show(i, focus = false) {
   elapsed = 0; stepT0 = performance.now();
   runPanel(step);
 }
+// the window holds the tallest panel's height, so auto-advance never makes it jump
+const stageWin = $('.stage-win');
+function sizeWin() {
+  stageWin.style.minHeight = '';
+  // measure the vest readout at its longest, so its count-up can't grow the window
+  const vp = $('[data-vest-pct]'), vpText = vp.textContent;
+  vp.textContent = `100% at day ${LANES[state.lane].vestDays}`;
+  let tall = 0;
+  panels.forEach((p, k) => {
+    panels.forEach((q, j) => { q.hidden = j !== k; });
+    tall = Math.max(tall, stageWin.offsetHeight);
+  });
+  panels.forEach((q, j) => { q.hidden = j !== step; });
+  vp.textContent = vpText;
+  stageWin.style.minHeight = tall + 'px';
+}
+let winT = 0;
+addEventListener('resize', () => { clearTimeout(winT); winT = setTimeout(sizeWin, 120); });
+sizeWin();
+if (document.fonts) document.fonts.ready.then(sizeWin);
 tabs.forEach((t, k) => {
   t.addEventListener('click', () => show(k));
   t.addEventListener('keydown', (e) => {
