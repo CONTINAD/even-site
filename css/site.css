@@ -437,22 +437,37 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 .heat i.is-tip { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px var(--ink); }
 .heat i:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .heat i { cursor: default; }
-.heat-axis { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-block-start: var(--space-2); }
-.heat-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
-.heat-rows { display: grid; grid-template-rows: repeat(5, 26px); gap: var(--space-1); font-size: 11px; color: var(--ink-3); text-align: end; font-variant-numeric: tabular-nums; }
+.heat-axis { grid-column: 2; grid-row: 3; display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-block-start: var(--space-2); }
+.heat-grid { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
+.heat { grid-column: 2; grid-row: 2; position: relative; z-index: 1; }
+/* per-minute SOL in: the column sums of the same commits, aligned to the grid (augustasdesign: data drawn as counts) */
+.heat-bars-l { grid-column: 1; grid-row: 1; align-self: end; font-size: 11px; color: var(--ink-3); text-align: end; white-space: nowrap; }
+.heat-bars { grid-column: 2; grid-row: 1; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: var(--space-1); align-items: end; align-self: end; height: 100%; max-height: 176px; margin-block-end: var(--space-2); }
+.heat-bars i { display: block; height: max(2px, calc(var(--h) * 100%)); border-radius: 3px 3px 1px 1px; background: var(--c-23); transition: background-color 150ms ease-out; }
+.heat-bars i.is-on { background: var(--ink); }
+/* the hovered or walked minute: one faint band through bars and grid, and its label boxed on the axis */
+.heat-band { position: absolute; left: -3px; top: calc(var(--by, 0px) - 3px); width: calc(var(--bw, 0px) + 6px); height: calc(var(--bh, 0px) + 6px); transform: translateX(var(--bx, 0px)); border-radius: 7px; background: rgba(14, 26, 19, .07); opacity: 0; transition: transform 300ms var(--ease), opacity 150ms ease-out; pointer-events: none; }
+.heat-grid.has-band .heat-band { opacity: 1; }
+.heat-pill { position: absolute; left: 0; bottom: -3px; z-index: 2; font: 500 11px/1 var(--font); padding: 4px 6px; border-radius: 4px; background: var(--ink); color: var(--paper); white-space: nowrap; transform: translateX(var(--pxc, 0px)); opacity: 0; transition: transform 300ms var(--ease), opacity 150ms ease-out; }
+.heat-grid.has-band .heat-pill { opacity: 1; }
+.heat-rows { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(5, 26px); gap: var(--space-1); font-size: 11px; color: var(--ink-3); text-align: end; font-variant-numeric: tabular-nums; }
 .heat-rows li { display: flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
-.heat-unit { grid-column: 1; grid-row: 2; font-size: 11px; color: var(--ink-3); text-align: end; margin-block-start: var(--space-2); }
+.heat-unit { grid-column: 1; grid-row: 3; font-size: 11px; color: var(--ink-3); text-align: end; margin-block-start: var(--space-2); }
 #st-0 { padding-block-start: var(--space-3); }
+/* the minute bars take the room the taller steps leave, so the chart fills its window instead of floating */
+#st-0 .heat-grid { flex: 1; grid-template-rows: minmax(96px, 1fr) auto auto; }
+.heat-axis > span { transition: opacity 150ms ease-out; }
+.heat-axis > span.is-hid { opacity: 0; }
 .heat-tip {
   position: absolute; left: 0; top: 0; z-index: 2;
   background: var(--white); border-radius: var(--r-2); padding: var(--space-2) var(--space-3);
   box-shadow: 0 0 0 1px var(--line), 0 10px 24px -10px var(--c-14);
-  display: grid; gap: 2px; font-size: 12px; color: var(--ink-3); white-space: nowrap;
+  display: grid; gap: 2px; font-size: 12px; line-height: 1.4; color: var(--ink-3); white-space: normal; text-wrap: pretty;
   transform: translate(var(--tx, 0), var(--ty, 0));
   transition: transform 300ms var(--ease);
   pointer-events: none;
 }
-.heat-tip b { font-size: 15px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.heat-tip b { white-space: nowrap; font-size: 15px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .close-ui { display: grid; justify-items: center; gap: var(--space-2); padding-block: var(--space-7); position: relative; }
 .close-clock { font-size: 88px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
@@ -465,12 +480,20 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 
 .close-ui { padding-block: var(--space-5) var(--space-4); }
 .feed { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; border-block-start: 1px solid var(--line); }
-.feed li { display: grid; grid-template-columns: 48px 1fr auto; white-space: nowrap; gap: var(--space-4); align-items: baseline; padding: var(--space-3) var(--space-1); border-block-start: 1px solid var(--line); font-size: 14px; color: var(--ink-2); transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
+.feed li { display: grid; grid-template-columns: 56px 1fr auto; white-space: nowrap; gap: var(--space-4); align-items: baseline; padding: var(--space-3) var(--space-1); border-block-start: 1px solid var(--line); font: 500 13px/1.4 var(--font-outlier); letter-spacing: .02em; color: var(--ink); transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
 .feed li:first-child { border-block-start: 0; }
 .feed .num { font-variant-numeric: tabular-nums; }
 .feed li > .num:first-child { color: var(--ink-3); }
 .feed b { font-weight: 500; color: var(--ink); }
-.feed .is-late b { color: var(--ink-3); }
+.feed .is-late b { color: var(--ink-3); display: inline-flex; align-items: center; gap: var(--space-2); }
+/* the one problem row: a status dot and a plain fact, no side bar (augustasdesign status words) */
+.feed .is-late.in b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #b8442a; }
+/* the log steps back once, to ink-2, as newer rows land (Delos live activity); only the refused row goes grey */
+.feed li[data-age="1"] > *, .feed li[data-age="1"] b { color: var(--ink-2); }
+.feed li[data-age="2"] > *, .feed li[data-age="2"] b { color: var(--ink-2); }
+.feed .cur { display: inline-block; width: .62em; height: 1.1em; margin-inline-start: 2px; vertical-align: -0.2em; background: var(--ink); animation: cur-blink 1s steps(1) infinite; }
+.feed .is-late .cur { display: none; }
+@keyframes cur-blink { 50% { opacity: 0; } }
 .feed .is-late .feed-w { text-decoration: line-through; color: var(--ink-3); }
 .feed li > * { transition: color 200ms var(--ease), background-color 200ms var(--ease); border-radius: 4px; }
 .js .feed li:not(.in) > :not(:first-child) { color: transparent; background: var(--c-15); text-decoration: none; }
@@ -588,7 +611,23 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 .slip-foot { font-size: 12px; color: var(--ink-3); padding-block-start: var(--space-3); border-block-start: 1px dashed var(--line-2); }
 
 /* press: the commit at poster size */
-.press { padding-block: var(--space-6) var(--space-8); }
+.press { position: relative; overflow: clip; padding-block: var(--space-7) var(--space-8); }
+/* Delos poster chrome, on this one section only: an inset hairline frame, + crop marks, a tag, an id, one disclosure */
+.poster { position: absolute; inset: var(--space-5); border: 1px solid var(--on-field-line); pointer-events: none; color: var(--on-field); }
+.crop { position: absolute; width: 15px; height: 15px; }
+.crop::before, .crop::after { content: ""; position: absolute; background: var(--on-field); opacity: .7; }
+.crop::before { left: 0; right: 0; top: 7px; height: 1px; }
+.crop::after { top: 0; bottom: 0; left: 7px; width: 1px; }
+.crop.tl { left: -8px; top: -8px; } .crop.tr { right: -8px; top: -8px; } .crop.bl { left: -8px; bottom: -8px; } .crop.br { right: -8px; bottom: -8px; }
+.poster-tag { position: absolute; left: var(--space-4); top: var(--space-4); }
+.poster-id, .poster-foot { position: absolute; font: 500 11px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; }
+.poster-id { right: var(--space-4); top: calc(var(--space-4) + 5px); }
+.poster-foot { left: var(--space-4); bottom: var(--space-4); max-width: calc(100% - 2 * var(--space-4)); line-height: 1.4; }
+/* markknd: hairlines through the price's cap height and baseline, so the pending slots and the rolled digits sit on a rule */
+.press-odo .odo-num { position: relative; }
+.press-odo .odo-num::before, .press-odo .odo-num::after { content: ""; position: absolute; left: 50%; width: min(940px, calc(100vw - 112px)); height: 1px; transform: translateX(-50%); background: var(--on-field-line); pointer-events: none; }
+.press-odo .odo-num::before { top: var(--cap-y, .14em); }
+.press-odo .odo-num::after { top: var(--base-y, .86em); }
 .press-wrap { display: grid; justify-items: center; gap: var(--space-5); text-align: center; }
 .press-h { font-size: var(--t-section); font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; }
 .keycap-xl { width: min(100%, 940px); height: clamp(112px, 10.4vw, 150px); border-radius: 32px; box-shadow: 0 12px 0 var(--c-6), 0 30px 60px -30px var(--c-7); }
@@ -743,6 +782,14 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
   .end-grid, .foot-grid { grid-template-columns: minmax(0, 1fr); }
   .bnum { font-size: 30px; }
   .press { padding-block: var(--space-9); }
+  .poster { inset: var(--space-3); border-inline: 0; }
+  .poster-tag { left: var(--space-3); top: var(--space-3); }
+  .poster-id { right: var(--space-3); top: calc(var(--space-3) + 5px); }
+  .poster-foot { left: var(--space-3); bottom: var(--space-3); font-size: 10px; }
+  .press-odo .odo-num::before, .press-odo .odo-num::after { width: calc(100vw - 32px); }
+  .heat-bars-l, .heat-pill { font-size: 10px; }
+  .heat-bars { max-height: 260px; }
+  .feed li { grid-template-columns: 48px 1fr auto; font-size: 12px; letter-spacing: 0; gap: var(--space-3); }
   .press-wrap { gap: var(--space-5); }
   .keycap-xl { border-radius: 22px; box-shadow: 0 8px 0 var(--c-6), 0 20px 40px -24px var(--c-7); }
   .press-out { font-size: 15px; }

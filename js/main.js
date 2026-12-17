@@ -28,9 +28,19 @@ function navTone() {
   for (const s of toned) { const r = s.getBoundingClientRect(); if (r.top <= y && r.bottom > y) { tone = s.dataset.tone; break; } }
   if (nav.dataset.tone !== tone) { nav.dataset.tone = tone; nav.classList.toggle('on-paper', tone === 'paper'); }
 }
-addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(navTone); }, { passive: true });
-addEventListener('resize', navTone);
-navTone();
+// a 1px observer line at the nav's bottom edge: the tone is re-read only when a section crosses it
+let navIO = null;
+function watchNavLine() {
+  if (navIO) navIO.disconnect();
+  const y = nav.offsetHeight;
+  navIO = new IntersectionObserver(() => { if (!navRaf) navRaf = requestAnimationFrame(navTone); },
+    { rootMargin: `-${y}px 0px -${Math.max(0, innerHeight - y - 1)}px 0px`, threshold: 0 });
+  toned.forEach((s) => navIO.observe(s));
+  navTone();
+}
+let navRz = 0;
+addEventListener('resize', () => { clearTimeout(navRz); navRz = setTimeout(watchNavLine, 100); });
+watchNavLine();
 $$('[data-run]').forEach((a) => a.addEventListener('click', (ev) => {
   ev.preventDefault();
   const card = $('#run');
@@ -134,6 +144,8 @@ function holdKey(btn, { onHold, onDone, onShort, onIdle }) {
   };
   btn.addEventListener('pointerup', cancel);
   btn.addEventListener('pointercancel', cancel);
+  // a touch long-press opens the context menu at about 500ms, which would cut the 620ms hold short
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
   // pointer clicks need the hold; a keyboard click (detail 0) commits straight away
   btn.addEventListener('click', (e) => {
     if (e.detail !== 0) { e.preventDefault(); return; }
@@ -279,8 +291,21 @@ function beatScroll() {
   bBuild.style.opacity = (1 - clamp01((p - 0.6) / 0.08)).toFixed(3);
   stack.style.setProperty('--s', s.toFixed(3));
 }
-let beatRaf = 0;
-addEventListener('scroll', () => { if (!beatRaf) beatRaf = requestAnimationFrame(() => { beatRaf = 0; beatScroll(); }); }, { passive: true });
+// the scrub only runs while the beat is on screen: an observer starts and stops one rAF loop,
+// and the loop does work only on frames where the page actually moved
+let beatRaf = 0, beatOn = false, beatY = NaN;
+function beatLoop() {
+  beatRaf = 0;
+  if (!beatOn) return;
+  if (scrollY !== beatY) { beatY = scrollY; beatScroll(); }
+  beatRaf = requestAnimationFrame(beatLoop);
+}
+new IntersectionObserver(([e]) => {
+  beatOn = e.isIntersecting;
+  beatY = NaN;
+  if (beatOn && !beatRaf) beatRaf = requestAnimationFrame(beatLoop);
+  if (!beatOn) beatScroll();   // settle the end state when it leaves fast
+}, { rootMargin: '50% 0px' }).observe(beat);   // starts half a screen early, so a jump back in never paints a stale frame
 beatScroll();
 
 // ---------- how: auto-playing step story ----------
@@ -391,20 +416,56 @@ HEAT.forEach((row, r) => row.forEach((c, m) => {
   heat.appendChild(i);
 }));
 const tipCells = $$('i', heat).filter((i) => HEAT[i.dataset.r][i.dataset.m].n);
+// per-minute totals (the column sums of the same 23 model commits) and the running total
+const MIN_SOL = HEAT[0].map((_, m) => HEAT.reduce((a, row) => a + row[m].sol, 0));
+const MIN_N = HEAT[0].map((_, m) => HEAT.reduce((a, row) => a + row[m].n, 0));
+const RUN_SOL = MIN_SOL.reduce((a, v, m) => (a.push((m ? a[m - 1] : 0) + v), a), []);
+const bars = $('[data-bars]');
+const barMax = Math.max(...MIN_SOL);
+bars.innerHTML = MIN_SOL.map((v) => `<i style="--h:${(v / barMax).toFixed(3)}"></i>`).join('');
+const heatGrid = $('[data-heat-grid]');
+const band = $('[data-band]');
+const pill = $('[data-pill]');
+const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
 function moveTip(cell) {
   $$('.is-tip', heat).forEach((x) => x.classList.remove('is-tip'));
   cell.classList.add('is-tip');
-  const c = HEAT[cell.dataset.r][cell.dataset.m];
-  $('b', tip).textContent = c.n ? `${fmt.sol(c.sol, 1)} SOL` : 'No commits';
-  $('span', tip).textContent = c.n ? `Minute ${+cell.dataset.m + 1}, ${c.n} commit${c.n > 1 ? 's' : ''}, ${BUCKET[cell.dataset.r]}` : `Minute ${+cell.dataset.m + 1}, ${BUCKET[cell.dataset.r]}`;
-  const pr = panels[0].getBoundingClientRect(), cr = cell.getBoundingClientRect();
+  const m = +cell.dataset.m;
+  const c = HEAT[cell.dataset.r][m];
+  const row = BUCKET[cell.dataset.r];
+  // the tip reads as a sentence: what landed here, then where the opening stood by this minute
+  const n = MIN_N[m];
+  $('b', tip).textContent = c.n ? `${fmt.sol(c.sol, 1)} SOL at minute ${m + 1}` : `No ${row} commits at minute ${m + 1}`;
+  $('span', tip).textContent = (c.n ? `${words[c.n] || c.n} commit${c.n > 1 ? 's' : ''} of ${row}. ` : n ? `${words[n] || n} other commit${n > 1 ? 's' : ''} that minute. ` : '')
+    + `${fmt.sol(RUN_SOL[m], 1)} SOL in so far.`;
+  // the hovered minute: a faint band through the bars and the grid, its bar lit, a pill on the axis
+  const gr = heatGrid.getBoundingClientRect(), cr = cell.getBoundingClientRect(), br = bars.getBoundingClientRect(), hr = heat.getBoundingClientRect();
+  heatGrid.style.setProperty('--bx', (cr.left - gr.left) + 'px');
+  heatGrid.style.setProperty('--bw', cr.width + 'px');
+  heatGrid.style.setProperty('--by', (br.top - gr.top) + 'px');
+  heatGrid.style.setProperty('--bh', (hr.bottom - br.top) + 'px');
+  heatGrid.classList.add('has-band');
+  $$('i', bars).forEach((b, k) => b.classList.toggle('is-on', k === m));
+  pill.textContent = `min ${m + 1}`;
+  const pw = pill.offsetWidth, hx = hr.left - gr.left;
+  const pxc = Math.max(hx, Math.min(gr.width - pw, cr.left - gr.left + cr.width / 2 - pw / 2));
+  heatGrid.style.setProperty('--pxc', pxc + 'px');
+  // the pill replaces any axis label it would sit on, so no half-covered "mi" peeks out
+  $$('.heat-axis > span', heatGrid).forEach((s) => {
+    const sr = s.getBoundingClientRect(), l = sr.left - gr.left;
+    s.classList.toggle('is-hid', l < pxc + pw + 4 && l + sr.width > pxc - 4);
+  });
+  const pr = panels[0].getBoundingClientRect();
+  // the tip stays inside the cell grid: it never covers the size labels on the left, and on a phone
+  // its second line wraps to the grid's width instead of running across the labels
+  tip.style.maxWidth = hr.width + 'px';
   const tw = tip.offsetWidth;
-  let x = cr.left - pr.left + cr.width / 2 - tw / 2;
-  x = Math.max(0, Math.min(pr.width - tw, x));
+  const lo = hr.left - pr.left, hi = hr.right - pr.left - tw;
+  const x = Math.max(lo, Math.min(hi, cr.left - pr.left + cr.width / 2 - tw / 2));
   tip.style.setProperty('--tx', x + 'px');
-  // the top three rows flip the tip below the cell, so it never covers the totals above the grid
-  const below = +cell.dataset.r < 3;
-  tip.style.setProperty('--ty', (below ? cr.bottom - pr.top + 10 : cr.top - pr.top - tip.offsetHeight - 10) + 'px');
+  // always above the cell: that lands on the minute bars (whose band still shows), never on the totals,
+  // the size labels or the minute pill under the grid
+  tip.style.setProperty('--ty', (cr.top - pr.top - tip.offsetHeight - 10) + 'px');
 }
 // the walker steps the tip through the commits; a pointer or keyboard on the grid takes it over,
 // Pause stops it, and it only resumes when the pointer has left and the steps are playing
@@ -438,9 +499,14 @@ function runClose() {
   let s = 3;
   clock.textContent = '00:03'; st.textContent = 'Open, closing';
   // the last commits land with the clock, one more arrives at 00:00 and is refused
+  // a live log: each row prints behind a block cursor as it lands; the rows above it step back
   const feed = $$('li', $('[data-feed]'));
-  feed.forEach((li) => li.classList.remove('in'));
-  feed.forEach((li, i) => later(() => li.classList.add('in'), i < 3 ? 150 + i * 800 : 2500));
+  feed.forEach((li) => {
+    li.classList.remove('in', 'is-new'); li.removeAttribute('data-age');
+    // an interrupted run leaves half-typed cells: put the full text back so each skeleton bar keeps its length
+    if (li.dataset.full) JSON.parse(li.dataset.full).forEach((t, k) => { li.children[k].textContent = t; });
+  });
+  feed.forEach((li, i) => later(() => typeRow(li, feed.slice(0, i)), i < 3 ? 150 + i * 800 : 2500));
   const tick = () => {
     s--;
     clock.textContent = `00:0${Math.max(0, s)}`;
@@ -448,6 +514,30 @@ function runClose() {
     later(tick, 800);
   };
   later(tick, 800);
+}
+const cursor = () => Object.assign(document.createElement('i'), { className: 'cur' });
+function typeRow(li, above) {
+  above.forEach((x, k) => { x.classList.remove('is-new'); x.dataset.age = String(Math.min(2, above.length - k)); $$('.cur', x).forEach((c) => c.remove()); });
+  const cells = [...li.children];
+  if (!li.dataset.full) li.dataset.full = JSON.stringify(cells.map((c) => c.textContent));
+  const full = JSON.parse(li.dataset.full);
+  li.classList.add('in', 'is-new');
+  if (reduced) { cells.forEach((c, k) => { c.textContent = full[k]; }); return; }
+  cells.forEach((c) => { c.textContent = ''; });
+  // the time prints at once (it is the clock), the wallet and the amount type out
+  cells[0].textContent = full[0];
+  const cur = cursor();
+  let k = 1, j = 0;
+  const step = () => {
+    if (!li.classList.contains('in')) return;
+    if (k >= cells.length) { cells[cells.length - 1].appendChild(cur); return; }
+    j++;
+    cells[k].textContent = full[k].slice(0, j);
+    cells[k].appendChild(cur);
+    if (j >= full[k].length) { k++; j = 0; }
+    later(step, 24);
+  };
+  step();
 }
 // 3. one buy (the same model row the hero drops: 7XK first and tallest, you near the end)
 const MERGE_SOL = [7, 0.5, 2.5, 0.3, 1.2, 4, 0.8, 0.4, 2, 1, 1.8, 0.6, 3, 0.9, 0.5, 2.4, 0.7, 1.5, 1, 1.1, 3.2, 1.6, 2];
@@ -586,7 +676,7 @@ new IntersectionObserver(([e]) => {
 // ---------- copy pill ----------
 const copyBtn = $('[data-copy]');
 copyBtn.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText('even.fun/open/$TICKER'); } catch (e) { /* clipboard blocked: the check still shows what was meant */ }
+  try { await navigator.clipboard.writeText('evenit.fun/open/$TICKER'); } catch (e) { /* clipboard blocked: the check still shows what was meant */ }
   copyBtn.classList.add('is-done');
   copyBtn.setAttribute('aria-label', 'Copied');
   setTimeout(() => { copyBtn.classList.remove('is-done'); copyBtn.setAttribute('aria-label', 'Copy the link format'); }, 1600);

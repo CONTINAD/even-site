@@ -129,7 +129,7 @@ if (scene === 'share') {
   const ov = document.createElement('div');
   ov.className = 'share';
   ov.innerHTML = `<h1>Everyone opens at one price. <span>The dev too.</span></h1>
-  <div class="url">even.fun</div>
+  <div class="url">evenit.fun</div>
   <div class="id"><svg viewBox="0 0 32 32"><g fill="#F4F3EE">${await fetch('assets/mark.svg').then((r) => r.text()).then((s) => s.match(/<g fill="#F4F3EE">(.*)<\/g>/)[1])}</g></svg>EVEN</div>`;
   document.body.appendChild(ov);
 }

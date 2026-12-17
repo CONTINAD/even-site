@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#16804B">
 <meta property="og:title" content="EVEN: every opening is one price">
 <meta property="og:description" content="Everyone opens at one price. The dev too.">
-<meta property="og:image" content="https://evenit.fun/assets/share.jpg">
+<meta property="og:image" content="https://evenit.fun/assets/share.jpg?v=1217">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://evenit.fun/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://evenit.fun/assets/share.jpg">
+<meta name="twitter:image" content="https://evenit.fun/assets/share.jpg?v=1217">
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch.png">
@@ -215,11 +215,14 @@
             <div><span class="lbl">Committed</span><span class="big num" data-heat-total>40.00 SOL</span></div>
             <div><span class="lbl">Wallets</span><span class="big num">23</span></div>
           </div>
-          <div class="heat-grid">
+          <div class="heat-grid" data-heat-grid>
+            <span class="heat-bars-l" aria-hidden="true">SOL in</span>
+            <div class="heat-bars" data-bars aria-hidden="true"></div>
             <ol class="heat-rows" aria-label="Commit size, SOL"><li>4+</li><li>2 to 4</li><li>1 to 2</li><li>0.6 to 1</li><li>under 0.6</li></ol>
             <div class="heat" data-heat></div>
             <span class="heat-unit">SOL</span>
-            <div class="heat-axis"><span>min 1</span><span>min 8</span><span>min 15</span></div>
+            <div class="heat-axis"><span>min 1</span><span>min 8</span><span>min 15</span><b class="heat-pill num" data-pill aria-hidden="true"></b></div>
+            <i class="heat-band" data-band aria-hidden="true"></i>
           </div>
           <div class="heat-tip" data-heat-tip><b></b><span></span></div>
         </div>
@@ -235,7 +238,7 @@
             <li><span class="num">00:03</span><span class="feed-w">4qF…9b</span><b class="num">+1.20 SOL</b></li>
             <li><span class="num">00:02</span><span class="feed-w">Dev</span><b class="num">+1.00 SOL</b></li>
             <li><span class="num">00:01</span><span class="feed-w">8mT…c2</span><b class="num">+0.60 SOL</b></li>
-            <li class="is-late"><span class="num">00:00</span><span class="feed-w">j2R…7a</span><b>Refused, closed</b></li>
+            <li class="is-late"><span class="num">00:00</span><span class="feed-w">j2R…7a</span><b>Refused, window closed</b></li>
           </ol>
         </div>
 
@@ -341,6 +344,12 @@
 
 <!-- ============ PRESS: the commit, poster size ============ -->
 <section class="press band deep" id="press" data-tone="deep" aria-labelledby="press-h">
+  <div class="poster" aria-hidden="true">
+    <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+    <span class="tag poster-tag">Commit</span>
+    <span class="poster-id">EVEN / 2026</span>
+    <span class="poster-foot">Model opening. No wallet connects, nothing is signed.</span>
+  </div>
   <div class="wrap press-wrap">
     <h2 id="press-h" class="press-h">Hold it.</h2>
     <button class="keycap keycap-xl" type="button" data-commit-xl aria-describedby="press-out">
@@ -373,7 +382,7 @@
     <div class="end-copy">
       <h2 id="end-h">Your first holders pay what you&nbsp;pay.</h2>
       <div class="open-link" data-url>
-        <span class="url-text">even.fun/open/<code>$TICKER</code></span>
+        <span class="url-text">evenit.fun/open/<code>$TICKER</code></span>
         <button type="button" class="url-copy" data-copy aria-label="Copy the link format">
           <svg class="ic ic-copy" aria-hidden="true"><use href="#i-copy"/></svg>
           <svg class="ic ic-check" aria-hidden="true"><use href="#i-check"/></svg>
