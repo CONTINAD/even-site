@@ -830,3 +830,67 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 html:not(.gl-on) .scene { z-index: 0; }
 html:not(.ready) .hero-ov, html:not(.ready) .hud { display: none; }
 .reduced .end-eq img { transition: none; }
+
+/* ---------- dark field (Cache 2026-12-17, the usevram.fun recipe) ----------
+   The green field stays the identity: hero, compare, beat, press and end keep it.
+   Everything that was paper goes near-black and its tokens invert, scoped so the green bands keep their own ink. */
+body { background: #0B0B0C; }
+[data-tone="paper"], .card {
+  --paper: #0B0B0C;
+  --white: #151618;
+  --sunk: #111113;
+  --raised: #1B1C1F;
+  --ink: #EDEDEA;
+  --ink-2: rgba(237, 237, 234, .66);
+  --ink-3: rgba(237, 237, 234, .44);
+  --edge: rgba(237, 237, 234, .26);
+  --line: rgba(237, 237, 234, .09);
+  --line-2: rgba(237, 237, 234, .16);
+  --field-ink: #4CC285;
+  --c-1: #fff;
+  --c-5: rgba(0, 0, 0, .45);
+  --c-12: rgba(0, 0, 0, .6);
+  --c-13: rgba(237, 237, 234, .04);
+  --c-14: rgba(0, 0, 0, .65);
+  /* heat and bar tints: more commits read brighter green on the dark field */
+  --c-15: #1C1F1E;
+  --c-16: #183726;
+  --c-17: #1B5234;
+  --c-18: #1C6A41;
+  --c-19: rgba(22, 128, 75, .16);
+  --c-20: #2A302D;
+  --c-21: #1E2220;
+  --c-22: rgba(22, 128, 75, .22);
+  --c-23: #2B322E;
+  color: var(--ink);
+}
+[data-tone="paper"] { background: var(--paper); }
+/* the commit card on the green hero: a raised dark card, hairline edge */
+.card { background: var(--white); border-color: var(--line-2); box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 12px 32px -12px rgba(0, 0, 0, .45), 0 40px 80px -40px rgba(0, 0, 0, .55); }
+.seg [aria-selected="true"], .seg [aria-checked="true"] { background: #2A2B2F; box-shadow: 0 1px 2px var(--c-5), 0 0 0 1px var(--line-2); }
+.seg-sm { background: var(--sunk); }
+.seg-sm [aria-checked="true"] { background: var(--ink); color: #0B0B0C; }
+.card .keycap.is-done .keycap-fill { background: #0B0B0C; }
+.how-list [aria-selected="true"] { background: var(--white); box-shadow: 0 0 0 1px var(--line-2), 0 8px 24px -16px var(--c-12); }
+.stage-win, .slip, .heat-tip { box-shadow: 0 0 0 1px var(--line-2), 0 30px 60px -40px var(--c-14); }
+.heat-band { background: rgba(237, 237, 234, .06); }
+.heat-bars i.is-on { background: var(--ink); }
+.term-lines .ok { color: var(--field-ink); }
+.how .tx { box-shadow: 0 0 0 1px var(--line-2); }
+.icon-btn { background: var(--white); color: var(--ink); }
+/* ink-filled controls in the dark sections become light with dark text */
+[data-tone="paper"] .btn-ink { background: var(--ink); color: #0B0B0C; }
+/* nav: over the dark sections it turns near-black glass; over the footer it is the field */
+.nav.on-paper { background: rgba(11, 11, 12, .88); color: #EDEDEA; box-shadow: 0 1px 0 rgba(237, 237, 234, .09); }
+.nav.on-paper .nav-cta { background: #EDEDEA; color: #0B0B0C; }
+.nav[data-tone="ink"] { background: #0B0B0C; color: #F4F3EE; box-shadow: 0 1px 0 rgba(237, 237, 234, .09); }
+/* footer: was ink with paper text, stays dark with a hairline */
+.foot-bar { background: #0B0B0C; box-shadow: inset 0 1px 0 rgba(237, 237, 234, .09); }
+/* the compare and the kinetic beat sit on the dark field too; their art stays on green in its own framed plate */
+.cmp-sec[data-tone="dark"], .beat[data-tone="dark"] { background: #0B0B0C; }
+.beat .sw.is-ink { color: var(--field); }
+.beat .stack-tag.is-ink { background: var(--field); color: var(--on-field); border-color: var(--field); }
+.nav[data-tone="dark"] { background: rgba(11, 11, 12, .88); color: #EDEDEA; box-shadow: 0 1px 0 rgba(237, 237, 234, .09); backdrop-filter: saturate(1.2) blur(10px); }
+.nav[data-tone="dark"] .nav-cta { background: #EDEDEA; color: #0B0B0C; }
+.cmp-sec .foot { color: rgba(237, 237, 234, .66); }
+.cmp-sec .foot a { color: #EDEDEA; }
