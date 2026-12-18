@@ -894,3 +894,30 @@ body { background: #0B0B0C; }
 .nav[data-tone="dark"] .nav-cta { background: #EDEDEA; color: #0B0B0C; }
 .cmp-sec .foot { color: rgba(237, 237, 234, .66); }
 .cmp-sec .foot a { color: #EDEDEA; }
+/* launch panel in the footer (ready-1218): $EVEN contract, hidden until the pump.fun curve is on chain */
+.ca-panel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-5); align-items: center; padding: var(--space-5) var(--space-6); margin-block-end: var(--space-8); border-radius: var(--r-3); background: #151618; box-shadow: inset 0 0 0 1px rgba(237, 237, 234, .09); color: #EDEDEA; }
+.ca-panel > .mark { width: 32px; height: 32px; color: var(--field); }
+.ca-panel.is-live > .mark { color: var(--c-26); }
+.ca-body { display: grid; gap: var(--space-2); min-width: 0; }
+.ca-k { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-weight: 600; font-size: var(--t-sm); }
+.ca-state { font-size: 11px; font-weight: 500; padding: 2px var(--space-2); border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px rgba(237, 237, 234, .16); color: var(--c-28); }
+.is-live .ca-state { color: #0B0B0C; background: var(--c-26); box-shadow: none; }
+.ca-mc { font: 500 12px/1 var(--font-outlier); color: var(--c-28); font-variant-numeric: tabular-nums; }
+.ca-v { font: 500 15px/1.4 var(--font-outlier); color: #EDEDEA; overflow-wrap: anywhere; }
+.ca-panel:not(.is-live) .ca-v { color: rgba(237, 237, 234, .55); font-family: var(--font); font-weight: 400; }
+.ca-n { font-size: var(--t-xs); color: rgba(237, 237, 234, .6); }
+.ca-n a { color: #EDEDEA; text-decoration: underline; text-underline-offset: 2px; }
+.ca-act { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.ca-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding-inline: 14px; border: 0; border-radius: var(--r-pill); background: rgba(237, 237, 234, .08); color: #EDEDEA; font: 500 13px/1 var(--font); cursor: pointer; transition: background-color 150ms ease-out, transform 150ms ease-out; }
+.ca-btn .ic { width: 14px; height: 14px; }
+.ca-btn:active:not(:disabled) { transform: scale(.97); }
+.ca-btn:disabled, .ca-btn[aria-disabled="true"] { opacity: .4; cursor: default; pointer-events: none; }
+.ca-btn.is-done { background: var(--c-26); color: #0B0B0C; }
+.ca-btn[hidden] { display: none; }
+a.ca-btn { text-decoration: none; }
+@media (hover: hover) { .ca-btn:hover:not(:disabled) { background: rgba(237, 237, 234, .14); } }
+@media (max-width: 760px) {
+  .ca-panel { grid-template-columns: auto minmax(0, 1fr); padding: var(--space-5); gap: var(--space-4); margin-block-end: var(--space-7); }
+  .ca-panel > .mark { align-self: start; width: 26px; height: 26px; }
+  .ca-act { grid-column: 1 / -1; justify-content: flex-start; }
+}

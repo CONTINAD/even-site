@@ -1,5 +1,6 @@
 import { settle, LANES, fmt } from './model.js';
 import { odometer } from './odo.js';
+import { initLaunch } from './launch.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -687,3 +688,6 @@ renderCard();
 renderBundle();
 show(0);
 if ('requestIdleCallback' in window) requestIdleCallback(bootHero, { timeout: 400 }); else setTimeout(bootHero, 60);
+
+// launch panel: $EVEN contract + X link from launch.json
+initLaunch();

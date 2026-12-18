@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EVEN: every opening is one price</title>
 <meta name="description" content="EVEN is a Solana launchpad where every launch opens in a short public window and everyone, the dev included, pays one price per SOL.">
-<meta name="theme-color" content="#16804B">
+<meta name="theme-color" content="#0B0B0C">
 <meta property="og:title" content="EVEN: every opening is one price">
 <meta property="og:description" content="Everyone opens at one price. The dev too.">
 <meta property="og:image" content="https://evenit.fun/assets/share.jpg?v=1217">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=d1217">
+<link rel="stylesheet" href="css/site.css?v=r1218">
 <link rel="modulepreload" href="js/model.js">
 <script>/* hidden-at-rest states only apply once main.js runs; if modules never load (file://, old browser), show everything */document.documentElement.classList.add('js');setTimeout(function(){if(!document.documentElement.classList.contains('ready'))document.documentElement.classList.remove('js')},2500)</script>
 </head>
@@ -398,19 +398,36 @@
 </main>
 
 <footer class="foot-bar" data-tone="ink">
+  <div class="wrap">
+    <div class="ca-panel" data-ca aria-labelledby="ca-h">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#m-eq"/></svg>
+      <div class="ca-body">
+        <p class="ca-k"><span id="ca-h"><span data-ca-tick>$EVEN</span> contract</span><span class="ca-state" data-ca-state>Launching on pump.fun</span><span class="ca-mc" data-ca-mc hidden></span></p>
+        <code class="ca-v" data-ca-v>The address appears here at launch.</code>
+        <p class="ca-n" data-ca-note>Only trust the address shown here.</p>
+      </div>
+      <div class="ca-act">
+        <button type="button" class="ca-btn" data-ca-copy disabled><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+        <a class="ca-btn" data-ca-sol aria-disabled="true">Solscan</a>
+        <a class="ca-btn" data-ca-pump hidden>pump.fun</a>
+        <a class="ca-btn" data-ca-chart hidden>Chart</a>
+      </div>
+    </div>
+  </div>
   <div class="wrap foot-grid">
     <div class="foot-id">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#m-eq"/></svg>
-      <p><b>EVEN</b> is at concept stage. No program is deployed, there are no openings and no token. Fees are a proposal. Nothing here is financial advice.</p>
+      <p><b>EVEN</b> <span data-foot-status>is at concept stage. No program is deployed and there are no openings yet. Fees are a proposal. Nothing here is financial advice.</span></p>
     </div>
     <ul class="foot-src" aria-label="Sources">
       <li><a href="https://cryptobriefing.com/pump-fun-bundlers-shift-block-1-fee/" rel="noopener">Block 0 results, Crypto Briefing</a></li>
       <li><a href="https://crypto.news/pump-fun-to-introduce-block0-fees-to-curb-memecoin-sniping-from-dec-4/" rel="noopener">Block0 fee, crypto.news</a></li>
       <li><a href="https://docs.meteora.ag/" rel="noopener">Meteora DBC docs</a></li>
+      <li><a data-x hidden rel="noopener" target="_blank">EVEN on X</a></li>
     </ul>
   </div>
 </footer>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=r1218"></script>
 </body>
 </html>
